@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sara CS Portfolio — Design Concepts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sara: {
+              white: '#FFFFFF',
+              cream: '#FFFDFB',
+              brown: '#3D251E',
+              mocha: '#5C3A2E',
+              red: '#D92B3A',
+              redDark: '#C81E2B',
+              pink: '#F9D5D3',
+              pinkMid: '#F29CA3',
+              yellow: '#F5B82E',
+              yellowSoft: '#FDE08D'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for clean minimal look */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FFFDFB; }
+    ::-webkit-scrollbar-thumb { background: #F29CA3; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #5C3A2E; }
+  </style>
+</head>
+<body class="bg-sara-cream text-sara-brown font-sans antialiased selection:bg-sara-yellowSoft selection:text-sara-brown">
+
+  <!-- Top Interactive Switcher Bar -->
+  <div id="switcherBar" class="sticky top-0 z-50 bg-sara-brown text-sara-white border-b border-sara-mocha shadow-lg transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      
+      <!-- Brand / Label + Concept Tabs -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-sara-yellow"></span>
+          <span class="font-display font-bold text-xs uppercase tracking-widest text-sara-pink">Pick Your Style</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 bg-sara-mocha/60 p-1 rounded-2xl" role="tablist">
+          <button data-concept="editorial" class="concept-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sara-yellow text-sara-brown shadow-sm">
+            1. Editorial Gallery
+          </button>
+          <button data-concept="bento" class="concept-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-sara-white/85 hover:text-sara-white">
+            2. Bento Grid Studio
+          </button>
+          <button data-concept="split" class="concept-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-sara-white/85 hover:text-sara-white">
+            3. Minimal Split Index
+          </button>
+          <button data-concept="bauhaus" class="concept-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-sara-white/85 hover:text-sara-white">
+            4. Bauhaus Minimal
+          </button>
+        </div>
+      </div>
+
+      <!-- Actions: Fullscreen Inspect & Copy Single-File HTML -->
+      <div class="flex items-center gap-2.5 self-start lg:self-auto">
+        <button id="fullscreenToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sara-mocha hover:bg-sara-mocha/80 text-sara-white text-xs sm:text-sm font-semibold transition-colors">
+          <svg class="w-4 h-4 text-sara-pink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+          </svg>
+          <span>View Fullscreen</span>
+        </button>
+
+        <button id="copyCodeBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sara-red hover:bg-sara-redDark text-sara-white text-xs sm:text-sm font-bold transition-all shadow-sm active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+          </svg>
+          <span>Copy Single-File HTML for GitHub</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Exit Fullscreen Pill (Hidden by default) -->
+  <button id="exitFullscreenBtn" type="button" class="hidden fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-sara-brown text-sara-white text-xs font-bold shadow-xl border border-sara-yellow hover:bg-sara-mocha transition-all">
+    <span class="w-2 h-2 rounded-full bg-sara-yellow animate-pulse"></span>
+    Exit Fullscreen & Switch Styles
+  </button>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 flex items-center gap-2.5 px-5 py-3 rounded-full bg-sara-yellow text-sara-brown font-bold text-sm shadow-xl border border-sara-brown/20">
+    <svg class="w-4 h-4 text-sara-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+    </svg>
+    <span id="toastMessage">Copied single-file index.html to clipboard!</span>
+  </div>
+
+  <!-- Hidden Textarea for Reliable Iframe/Sandbox Clipboard Copy -->
+  <textarea id="clipboardBuffer" class="sr-only" readonly aria-hidden="true"></textarea>
+
+  <!-- Live Interactive Preview Stage -->
+  <main id="previewStage" class="min-h-[calc(100vh-64px)] w-full transition-opacity duration-200">
+    <!-- Active portfolio concept renders live here -->
+  </main>
+
+  <!-- Shared Interactive Project Preview Modal (Used across all 4 concepts) -->
+  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sara-brown/55 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div id="modalCard" class="bg-sara-white w-full max-w-lg rounded-3xl border-2 border-sara-brown p-6 sm:p-8 shadow-2xl transform scale-95 opacity-0 transition-all duration-200">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <span id="modalBadge" class="px-3 py-1 rounded-full bg-sara-yellowSoft text-sara-brown text-xs font-bold uppercase tracking-wider">Website</span>
+        <button id="closeModalBtn" type="button" aria-label="Close modal" class="w-9 h-9 rounded-full bg-sara-pink/60 hover:bg-sara-pink text-sara-brown flex items-center justify-center transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <h3 id="modalTitle" class="font-display font-extrabold text-2xl text-sara-brown mb-2">Project Slot</h3>
+      <p id="modalDesc" class="text-sara-mocha text-sm sm:text-base leading-relaxed mb-5">Description</p>
+      <div class="p-4 rounded-2xl bg-sara-cream border border-sara-pink mb-6">
+        <p class="text-xs font-bold uppercase tracking-wider text-sara-brown mb-1">GitHub Ready Slot</p>
+        <p id="modalNote" class="text-xs sm:text-sm text-sara-mocha">Simply replace this card's title, description, and link in your single-file HTML whenever you launch a new project.</p>
+      </div>
+      <div class="flex items-center justify-end gap-3">
+        <button id="modalDoneBtn" type="button" class="px-5 py-2.5 rounded-full bg-sara-red hover:bg-sara-redDark text-sara-white text-sm font-bold transition-colors">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Sample Starter Projects for Sara's Hub (Websites, Games, Apps)
+      const starterProjects = [
+        {
+          id: 'p1',
+          num: '01',
+          title: 'Personal Study & Notes Hub',
+          category: 'Website',
+          status: 'Featured',
+          summary: 'Clean, distraction-free web space for organizing CS class notes, links, and interactive study guides.',
+          tags: ['HTML', 'CSS', 'JavaScript'],
+          accent: 'pink'
+        },
+        {
+          id: 'p2',
+          num: '02',
+          title: 'Pixel Dash Arcade',
+          category: 'Game',
+          status: 'Playable',
+          summary: 'Fast-paced 2D browser game with smooth keyboard and mobile touch controls built on HTML5 Canvas.',
+          tags: ['Canvas', 'Game Loop', 'JS'],
+          accent: 'yellow'
+        },
+        {
+          id: 'p3',
+          num: '03',
+          title: 'Daily Focus & Task Timer',
+          category: 'App',
+          status: 'Live App',
+          summary: 'Minimalist Pomodoro timer and lightweight to-do tracker saved directly in browser storage.',
+          tags: ['Web App', 'LocalStorage', 'UI'],
+          accent: 'red'
+        },
+        {
+          id: 'p4',
+          num: '04',
+          title: 'Upcoming Web Project',
+          category: 'Website',
+          status: 'Next Slot',
+          summary: 'Ready-to-fill portfolio slot for your next creative website, landing page, or interactive experiment.',
+          tags: ['HTML', 'Tailwind', 'Responsive'],
+          accent: 'yellow'
+        },
+        {
+          id: 'p5',
+          num: '05',
+          title: 'Upcoming Mini Game',
+          category: 'Game',
+          status: 'Next Slot',
+          summary: 'Reserved showcase card for your next puzzle, platformer, or arcade game creation.',
+          tags: ['2D Game', 'Physics', 'Audio'],
+          accent: 'pink'
+        },
+        {
+          id: 'p6',
+          num: '06',
+          title: 'Upcoming Utility App',
+          category: 'App',
+          status: 'Next Slot',
+          summary: 'Clean showcase card waiting for your next calculator, generator, or creative tool app.',
+          tags: ['App', 'Clean UI', 'JS'],
+          accent: 'red'
+        }
+      ];
+
+      let activeConcept = 'editorial';
+      let activeCategory = 'All';
+
+      const previewStage = document.getElementById('previewStage');
+      const conceptTabs = document.querySelectorAll('.concept-tab');
+      const copyCodeBtn = document.getElementById('copyCodeBtn');
+      const fullscreenToggleBtn = document.getElementById('fullscreenToggleBtn');
+      const exitFullscreenBtn = document.getElementById('exitFullscreenBtn');
+      const switcherBar = document.getElementById('switcherBar');
+      const toastBanner = document.getElementById('toastBanner');
+      const toastMessage = document.getElementById('toastMessage');
+      const clipboardBuffer = document.getElementById('clipboardBuffer');
+
+      // Modal elements
+      const projectModal = document.getElementById('projectModal');
+      const modalCard = document.getElementById('modalCard');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const modalDoneBtn = document.getElementById('modalDoneBtn');
+
+      function openModal(project) {
+        document.getElementById('modalBadge').textContent = `${project.category} • ${project.status}`;
+        document.getElementById('modalTitle').textContent = project.title;
+        document.getElementById('modalDesc').textContent = project.summary;
+        projectModal.classList.remove('hidden');
+        projectModal.classList.add('flex');
+        requestAnimationFrame(() => {
+          modalCard.classList.remove('scale-95', 'opacity-0');
+          modalCard.classList.add('scale-100', 'opacity-100');
+        });
+      }
+
+      function closeModal() {
+        modalCard.classList.remove('scale-100', 'opacity-100');
+        modalCard.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => {
+          projectModal.classList.add('hidden');
+          projectModal.classList.remove('flex');
+        }, 180);
+      }
+
+      closeModalBtn.addEventListener('click', closeModal);
+      modalDoneBtn.addEventListener('click', closeModal);
+      projectModal.addEventListener('click', (e) => { if (e.target === projectModal) closeModal(); });
+
+      // Filter helper
+      function getFilteredProjects() {
+        return activeCategory === 'All'
+          ? starterProjects
+          : starterProjects.filter(p => p.category === activeCategory);
+      }
+
+      // Render Concept 1: Editorial Gallery
+      function renderEditorial() {
+        const list = getFilteredProjects();
+        return `
+          <div class="bg-sara-white text-sara-brown min-h-full">
+            <header class="max-w-5xl mx-auto px-6 pt-12 pb-10 border-b border-sara-pink">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
+                <div class="flex items-center gap-3">
+                  <span class="w-3.5 h-3.5 rounded-full bg-sara-red"></span>
+                  <span class="font-display font-extrabold text-xl tracking-tight">Sara CS Portfolio</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-semibold text-sara-mocha">
+                  <span class="px-3 py-1 rounded-full bg-sara-yellowSoft text-sara-brown">Websites • Games • Apps</span>
+                </div>
+              </div>
+
+              <div class="max-w-2xl">
+                <h1 class="font-display font-extrabold text-4xl sm:text-6xl tracking-tight leading-[1.08] mb-4">
+                  Sara CS Portfolio
+                </h1>
+                <p class="text-base sm:text-lg text-sara-mocha leading-relaxed">
+                  A clean, minimal home for all the websites, games, and apps I build. Explore my latest projects below.
+                </p>
+              </div>
+            </header>
+
+            <section class="max-w-5xl mx-auto px-6 py-12">
+              <div class="flex flex-wrap items-center justify-between gap-4 mb-10">
+                <div class="flex flex-wrap gap-2">
+                  ${['All', 'Website', 'Game', 'App'].map(cat => `
+                    <button data-cat="${cat}" class="cat-btn px-4 py-2 rounded-full text-sm font-bold transition-all ${activeCategory === cat ? 'bg-sara-red text-sara-white shadow-sm' : 'bg-sara-pink/55 text-sara-brown hover:bg-sara-pink'}">
+                      ${cat === 'All' ? 'All Projects' : cat + 's'}
+                    </button>
+                  `).join('')}
+                </div>
+                <span class="text-xs font-semibold text-sara-mocha">${list.length} ${list.length === 1 ? 'Project' : 'Projects'}</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
+                ${list.map(p => `
+                  <article data-id="${p.id}" class="proj-trigger group p-7 rounded-3xl bg-sara-cream border border-sara-pink hover:border-sara-brown transition-all duration-200 cursor-pointer flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-5">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${p.accent === 'yellow' ? 'bg-sara-yellowSoft text-sara-brown' : p.accent === 'red' ? 'bg-sara-red text-sara-white' : 'bg-sara-pink text-sara-brown'}">
+                          ${p.category}
+                        </span>
+                        <span class="font-display font-bold text-xs text-sara-mocha">${p.num}</span>
+                      </div>
+                      <h2 class="font-display font-extrabold text-2xl text-sara-brown group-hover:text-sara-red transition-colors mb-2.5">
+                        ${p.title}
+                      </h2>
+                      <p class="text-sm text-sara-mocha leading-relaxed mb-6">
+                        ${p.summary}
+                      </p>
+                    </div>
+                    <div class="pt-4 border-t border-sara-pink/70 flex items-center justify-between">
+                      <div class="flex flex-wrap gap-1.5">
+                        ${p.tags.map(t => `<span class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-sara-white border border-sara-pink text-sara-mocha">${t}</span>`).join('')}
+                      </div>
+                      <span class="text-xs font-bold text-sara-red group-hover:translate-x-1 transition-transform">Open →</span>
+                    </div>
+                  </article>
+                `).join('')}
+              </div>
+            </section>
+
+            <footer class="max-w-5xl mx-auto px-6 py-10 border-t border-sara-pink flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-sara-mocha">
+              <span>© ${new Date().getFullYear()} Sara CS Portfolio</span>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sara-red"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-sara-brown"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-sara-pinkMid"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-sara-yellow"></span>
+              </div>
+            </footer>
+          </div>
+        `;
+      }
+
+      // Render Concept 2: Bento Grid Studio
+      function renderBento() {
+        const list = getFilteredProjects();
+        return `
+          <div class="bg-sara-cream text-sara-brown min-h-full py-10 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto space-y-6">
+              
+              <!-- Top Bento Hero Grid -->
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+                <div class="md:col-span-8 p-8 sm:p-10 rounded-[2rem] bg-sara-white border border-sara-pink shadow-sm flex flex-col justify-between">
+                  <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sara-pink/70 text-sara-brown text-xs font-bold w-fit mb-6">
+                    <span class="w-2 h-2 rounded-full bg-sara-red"></span>
+                    Computer Science & Creative Coding
+                  </div>
+                  <div>
+                    <h1 class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight text-sara-brown mb-3">
+                      Sara CS Portfolio
+                    </h1>
+                    <p class="text-sara-mocha text-base sm:text-lg max-w-xl">
+                      Showcasing my websites, browser games, and apps—all organized in one clean place.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="md:col-span-4 grid grid-cols-2 md:grid-cols-1 gap-5">
+                  <div class="p-6 rounded-[2rem] bg-sara-yellowSoft border border-sara-yellow flex flex-col justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-sara-brown/80">Focus</span>
+                    <p class="font-display font-extrabold text-xl sm:text-2xl text-sara-brown mt-2">Websites, Games & Apps</p>
+                  </div>
+                  <div class="p-6 rounded-[2rem] bg-sara-brown text-sara-white flex flex-col justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-sara-pink">Archive</span>
+                    <p class="font-display font-extrabold text-xl sm:text-2xl text-sara-yellow mt-2">${starterProjects.length} Project Slots</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Filter Pill Bar -->
+              <div class="p-3 rounded-3xl bg-sara-white border border-sara-pink flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-1.5">
+                  ${['All', 'Website', 'Game', 'App'].map(cat => `
+                    <button data-cat="${cat}" class="cat-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all ${activeCategory === cat ? 'bg-sara-brown text-sara-white' : 'bg-sara-cream text-sara-mocha hover:bg-sara-pink/60'}">
+                      ${cat === 'All' ? 'All Work' : cat + 's'}
+                    </button>
+                  `).join('')}
+                </div>
+                <span class="px-3 py-1 rounded-full bg-sara-red text-sara-white text-xs font-bold">GitHub Ready</span>
+              </div>
+
+              <!-- Bento Project Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${list.map(p => `
+                  <article data-id="${p.id}" class="proj-trigger group p-6 rounded-[2rem] bg-sara-white border border-sara-pink hover:border-sara-red transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-sm">
+                    <div>
+                      <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-xl text-xs font-bold ${p.category === 'Game' ? 'bg-sara-yellowSoft text-sara-brown' : p.category === 'App' ? 'bg-sara-red text-sara-white' : 'bg-sara-pink text-sara-brown'}">
+                          ${p.category}
+                        </span>
+                        <span class="w-8 h-8 rounded-full bg-sara-cream border border-sara-pink flex items-center justify-center text-xs font-bold text-sara-brown group-hover:bg-sara-yellow transition-colors">
+                          ↗
+                        </span>
+                      </div>
+                      <h2 class="font-display font-bold text-xl text-sara-brown mb-2 group-hover:text-sara-red transition-colors">
+                        ${p.title}
+                      </h2>
+                      <p class="text-sm text-sara-mocha leading-relaxed mb-5">
+                        ${p.summary}
+                      </p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-3 border-t border-sara-cream">
+                      ${p.tags.map(t => `<span class="px-2.5 py-1 rounded-lg bg-sara-pink/45 text-sara-brown text-xs font-semibold">${t}</span>`).join('')}
+                    </div>
+                  </article>
+                `).join('')}
+              </div>
+
+              <footer class="p-6 rounded-[2rem] bg-sara-white border border-sara-pink flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-semibold text-sara-mocha">
+                <span>Sara CS Portfolio — Built for GitHub Pages</span>
+                <span class="text-sara-red">Clean • Modern • Minimal</span>
+              </footer>
+            </div>
+          </div>
+        `;
+      }
+
+      // Render Concept 3: Minimal Split Index
+      function renderSplit() {
+        const list = getFilteredProjects();
+        return `
+          <div class="bg-sara-white text-sara-brown min-h-full">
+            <div class="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-12">
+              
+              <!-- Left Sticky Column -->
+              <aside class="lg:col-span-4 lg:sticky lg:top-24 h-fit space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sara-yellowSoft text-sara-brown text-xs font-bold">
+                  <span class="w-2 h-2 rounded-full bg-sara-red"></span>
+                  Portfolio Index
+                </div>
+                <h1 class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight leading-tight">
+                  Sara CS Portfolio
+                </h1>
+                <p class="text-sm sm:text-base text-sara-mocha leading-relaxed">
+                  A structured index of every website, game, and application I create. Select a category to filter my work.
+                </p>
+
+                <!-- Vertical Category Selector -->
+                <nav class="flex flex-row lg:flex-col gap-2 pt-2">
+                  ${['All', 'Website', 'Game', 'App'].map(cat => `
+                    <button data-cat="${cat}" class="cat-btn flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition-all text-left ${activeCategory === cat ? 'bg-sara-brown text-sara-white' : 'bg-sara-cream text-sara-mocha hover:bg-sara-pink/60 border border-sara-pink'}">
+                      <span>${cat === 'All' ? 'All Creations' : cat + 's'}</span>
+                      <span class="text-xs px-2 py-0.5 rounded-full ${activeCategory === cat ? 'bg-sara-yellow text-sara-brown' : 'bg-sara-white text-sara-brown'}">
+                        ${cat === 'All' ? starterProjects.length : starterProjects.filter(x => x.category === cat).length}
+                      </span>
+                    </button>
+                  `).join('')}
+                </nav>
+
+                <div class="pt-6 border-t border-sara-pink text-xs text-sara-mocha">
+                  © ${new Date().getFullYear()} Sara CS Portfolio
+                </div>
+              </aside>
+
+              <!-- Right Project List -->
+              <section class="lg:col-span-8 space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-sara-pink text-xs font-bold uppercase tracking-wider text-sara-mocha">
+                  <span>Project Directory</span>
+                  <span>Click any row to inspect</span>
+                </div>
+
+                ${list.map(p => `
+                  <article data-id="${p.id}" class="proj-trigger group p-6 rounded-2xl bg-sara-cream hover:bg-sara-pink/40 border border-sara-pink hover:border-sara-brown transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1.5 max-w-xl">
+                      <div class="flex items-center gap-2.5">
+                        <span class="font-display font-bold text-xs text-sara-red">${p.num}</span>
+                        <h2 class="font-display font-extrabold text-xl text-sara-brown group-hover:text-sara-red transition-colors">
+                          ${p.title}
+                        </h2>
+                      </div>
+                      <p class="text-sm text-sara-mocha leading-relaxed">
+                        ${p.summary}
+                      </p>
+                    </div>
+                    <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                      <span class="px-3 py-1 rounded-full text-xs font-bold ${p.category === 'Game' ? 'bg-sara-yellow text-sara-brown' : p.category === 'App' ? 'bg-sara-red text-sara-white' : 'bg-sara-pink text-sara-brown'}">
+                        ${p.category}
+                      </span>
+                      <span class="text-xs font-bold text-sara-brown group-hover:translate-x-1 transition-transform">Details →</span>
+                    </div>
+                  </article>
+                `).join('')}
+              </section>
+            </div>
+          </div>
+        `;
+      }
+
+      // Render Concept 4: Playful Bauhaus Minimal
+      function renderBauhaus() {
+        const list = getFilteredProjects();
+        return `
+          <div class="bg-sara-white text-sara-brown min-h-full py-10 px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto border-2 border-sara-brown rounded-3xl overflow-hidden bg-sara-white shadow-[6px_6px_0px_#3D251E]">
+              
+              <!-- Geometric Top Header -->
+              <header class="grid grid-cols-1 md:grid-cols-12 border-b-2 border-sara-brown">
+                <div class="md:col-span-8 p-8 sm:p-10 bg-sara-cream">
+                  <div class="flex items-center gap-2 mb-4">
+                    <span class="w-4 h-4 bg-sara-red border border-sara-brown"></span>
+                    <span class="w-4 h-4 rounded-full bg-sara-yellow border border-sara-brown"></span>
+                    <span class="w-4 h-4 bg-sara-pink border border-sara-brown"></span>
+                  </div>
+                  <h1 class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight text-sara-brown mb-3">
+                    Sara CS Portfolio
+                  </h1>
+                  <p class="text-sara-mocha text-base">
+                    Websites, games, and apps crafted with clean code and bold simplicity.
+                  </p>
+                </div>
+                <div class="md:col-span-4 p-8 bg-sara-yellowSoft border-t-2 md:border-t-0 md:border-l-2 border-sara-brown flex flex-col justify-center">
+                  <span class="text-xs font-extrabold uppercase tracking-widest text-sara-brown mb-1">Showcase</span>
+                  <p class="font-display font-extrabold text-2xl text-sara-brown">All CS Projects</p>
+                </div>
+              </header>
+
+              <!-- Crisp Filter Bar -->
+              <div class="p-4 bg-sara-pink/40 border-b-2 border-sara-brown flex flex-wrap items-center gap-2">
+                ${['All', 'Website', 'Game', 'App'].map(cat => `
+                  <button data-cat="${cat}" class="cat-btn px-4 py-2 rounded-xl border-2 border-sara-brown text-xs sm:text-sm font-extrabold transition-all ${activeCategory === cat ? 'bg-sara-red text-sara-white shadow-[2px_2px_0px_#3D251E]' : 'bg-sara-white text-sara-brown hover:bg-sara-yellowSoft'}">
+                    ${cat === 'All' ? 'All' : cat + 's'}
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Structured Grid Cards -->
+              <div class="grid grid-cols-1 md:grid-cols-2 divide-y-2 md:divide-y-0 md:gap-[2px] bg-sara-brown">
+                ${list.map(p => `
+                  <article data-id="${p.id}" class="proj-trigger group p-7 bg-sara-white hover:bg-sara-cream transition-colors cursor-pointer flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-4">
+                        <span class="px-3 py-1 rounded-lg border border-sara-brown text-xs font-extrabold ${p.category === 'Game' ? 'bg-sara-yellow text-sara-brown' : p.category === 'App' ? 'bg-sara-pink text-sara-brown' : 'bg-sara-red text-sara-white'}">
+                          ${p.category}
+                        </span>
+                        <span class="font-display font-extrabold text-sm text-sara-brown">#${p.num}</span>
+                      </div>
+                      <h2 class="font-display font-extrabold text-2xl text-sara-brown group-hover:text-sara-red transition-colors mb-2">
+                        ${p.title}
+                      </h2>
+                      <p class="text-sm text-sara-mocha leading-relaxed mb-5">
+                        ${p.summary}
+                      </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-sara-pink">
+                      <span class="text-xs font-bold text-sara-mocha">${p.tags.join(' • ')}</span>
+                      <span class="text-xs font-extrabold text-sara-brown underline decoration-sara-red decoration-2">Inspect</span>
+                    </div>
+                  </article>
+                `).join('')}
+              </div>
+
+              <footer class="p-5 bg-sara-brown text-sara-white flex items-center justify-between text-xs font-bold">
+                <span>Sara CS Portfolio</span>
+                <span class="text-sara-yellow">Single-File GitHub Ready</span>
+              </footer>
+            </div>
+          </div>
+        `;
+      }
+
+      // Render active concept into stage and bind dynamic events
+      function renderStage() {
+        if (activeConcept === 'editorial') previewStage.innerHTML = renderEditorial();
+        if (activeConcept === 'bento') previewStage.innerHTML = renderBento();
+        if (activeConcept === 'split') previewStage.innerHTML = renderSplit();
+        if (activeConcept === 'bauhaus') previewStage.innerHTML = renderBauhaus();
+
+        // Bind category filter buttons inside rendered concept
+        previewStage.querySelectorAll('.cat-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeCategory = btn.getAttribute('data-cat');
+            renderStage();
+          });
+        });
+
+        // Bind project card triggers
+        previewStage.querySelectorAll('.proj-trigger').forEach(card => {
+          card.addEventListener('click', () => {
+            const proj = starterProjects.find(p => p.id === card.getAttribute('data-id'));
+            if (proj) openModal(proj);
+          });
+        });
+      }
+
+      // Switch between the 4 concepts
+      conceptTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          conceptTabs.forEach(t => {
+            t.classList.remove('bg-sara-yellow', 'text-sara-brown', 'shadow-sm');
+            t.classList.add('text-sara-white/85', 'hover:text-sara-white');
+          });
+          tab.classList.add('bg-sara-yellow', 'text-sara-brown', 'shadow-sm');
+          tab.classList.remove('text-sara-white/85', 'hover:text-sara-white');
+
+          activeConcept = tab.getAttribute('data-concept');
+          activeCategory = 'All';
+          renderStage();
+        });
+      });
+
+      // Fullscreen preview toggle
+      fullscreenToggleBtn.addEventListener('click', () => {
+        switcherBar.classList.add('hidden');
+        exitFullscreenBtn.classList.remove('hidden');
+      });
+
+      exitFullscreenBtn.addEventListener('click', () => {
+        switcherBar.classList.remove('hidden');
+        exitFullscreenBtn.classList.add('hidden');
+      });
+
+      // Generate Clean Standalone Single-File HTML for GitHub Export
+      function buildStandaloneGitHubHTML(conceptKey) {
+        const projectsJSON = JSON.stringify(starterProjects, null, 2);
+        return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sara CS Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sara: {
+              white: '#FFFFFF',
+              cream: '#FFFDFB',
+              brown: '#3D251E',
+              mocha: '#5C3A2E',
+              red: '#D92B3A',
+              redDark: '#C81E2B',
+              pink: '#F9D5D3',
+              pinkMid: '#F29CA3',
+              yellow: '#F5B82E',
+              yellowSoft: '#FDE08D'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    }
+  <\/script>
+</head>
+<body class="bg-sara-cream text-sara-brown font-sans antialiased">
+  <div id="app"></div>
+
+  <!-- Project Details Modal -->
+  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sara-brown/55 backdrop-blur-sm">
+    <div class="bg-sara-white w-full max-w-lg rounded-3xl border-2 border-sara-brown p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <span id="modalBadge" class="px-3 py-1 rounded-full bg-sara-yellowSoft text-sara-brown text-xs font-bold uppercase"></span>
+        <button id="closeModalBtn" type="button" class="w-9 h-9 rounded-full bg-sara-pink/60 hover:bg-sara-pink text-sara-brown font-bold">✕</button>
+      </div>
+      <h3 id="modalTitle" class="font-display font-extrabold text-2xl text-sara-brown mb-2"></h3>
+      <p id="modalDesc" class="text-sara-mocha text-sm sm:text-base leading-relaxed mb-6"></p>
+      <div class="flex justify-end">
+        <button id="modalDoneBtn" type="button" class="px-5 py-2.5 rounded-full bg-sara-red hover:bg-sara-redDark text-sara-white text-sm font-bold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Add or edit your websites, games, and apps in this list anytime:
+    const projects = ${projectsJSON};
+    const layoutStyle = "${conceptKey}";
+    let activeCategory = "All";
+
+    const app = document.getElementById("app");
+    const modal = document.getElementById("projectModal");
+
+    function openModal(p) {
+      document.getElementById("modalBadge").textContent = p.category + " • " + p.status;
+      document.getElementById("modalTitle").textContent = p.title;
+      document.getElementById("modalDesc").textContent = p.summary;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("closeModalBtn").onclick = closeModal;
+    document.getElementById("modalDoneBtn").onclick = closeModal;
+    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+    function render() {
+      const list = activeCategory === "All" ? projects : projects.filter(p => p.category === activeCategory);
+      const cats = ["All", "Website", "Game", "App"];
+
+      if (layoutStyle === "editorial") {
+        app.innerHTML = \`
+          <div class="bg-sara-white min-h-screen">
+            <header class="max-w-5xl mx-auto px-6 pt-12 pb-10 border-b border-sara-pink">
+              <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-3.5 h-3.5 rounded-full bg-sara-red"></span>
+                  <span class="font-display font-extrabold text-xl">Sara CS Portfolio</span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-sara-yellowSoft text-xs font-bold">Websites • Games • Apps</span>
+              </div>
+              <h1 class="font-display font-extrabold text-4xl sm:text-6xl tracking-tight mb-4">Sara CS Portfolio</h1>
+              <p class="text-sara-mocha text-lg max-w-2xl">A clean, minimal home for all the websites, games, and apps I build.</p>
+            </header>
+            <main class="max-w-5xl mx-auto px-6 py-12">
+              <div class="flex flex-wrap gap-2 mb-10">
+                \${cats.map(c => \`<button data-cat="\${c}" class="cat-btn px-4 py-2 rounded-full text-sm font-bold \${activeCategory === c ? 'bg-sara-red text-sara-white' : 'bg-sara-pink/60 text-sara-brown hover:bg-sara-pink'}">\${c === 'All' ? 'All Projects' : c + 's'}</button>\`).join('')}
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
+                \${list.map(p => \`
+                  <article data-id="\${p.id}" class="proj-card p-7 rounded-3xl bg-sara-cream border border-sara-pink hover:border-sara-brown transition-all cursor-pointer flex flex-col justify-between">
+                    <div>
+                      <div class="flex justify-between items-center mb-4">
+                        <span class="px-3 py-1 rounded-full bg-sara-yellowSoft text-xs font-bold">\${p.category}</span>
+                        <span class="text-xs font-bold text-sara-mocha">\${p.num}</span>
+                      </div>
+                      <h2 class="font-display font-extrabold text-2xl mb-2">\${p.title}</h2>
+                      <p class="text-sm text-sara-mocha mb-6">\${p.summary}</p>
+                    </div>
+                    <div class="pt-4 border-t border-sara-pink flex justify-between items-center">
+                      <span class="text-xs font-semibold text-sara-mocha">\${p.tags.join(' • ')}</span>
+                      <span class="text-xs font-bold text-sara-red">Open →</span>
+                    </div>
+                  </article>
+                \`).join('')}
+              </div>
+            </main>
+          </div>\`;
+      } else if (layoutStyle === "bento") {
+        app.innerHTML = \`
+          <div class="max-w-6xl mx-auto py-10 px-4 sm:px-6 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+              <div class="md:col-span-8 p-8 sm:p-10 rounded-[2rem] bg-sara-white border border-sara-pink">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-sara-pink/70 text-xs font-bold mb-4">Computer Science & Creative Coding</span>
+                <h1 class="font-display font-extrabold text-4xl sm:text-5xl mb-3">Sara CS Portfolio</h1>
+                <p class="text-sara-mocha text-lg">Showcasing my websites, browser games, and apps—all in one clean place.</p>
+              </div>
+              <div class="md:col-span-4 grid gap-5">
+                <div class="p-6 rounded-[2rem] bg-sara-yellowSoft border border-sara-yellow">
+                  <span class="text-xs font-bold uppercase">Focus</span>
+                  <p class="font-display font-extrabold text-2xl mt-1">Websites, Games & Apps</p>
+                </div>
+                <div class="p-6 rounded-[2rem] bg-sara-brown text-sara-white">
+                  <span class="text-xs font-bold uppercase text-sara-pink">Archive</span>
+                  <p class="font-display font-extrabold text-2xl text-sara-yellow mt-1">\${projects.length} Projects</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-3 rounded-3xl bg-sara-white border border-sara-pink flex flex-wrap gap-2">
+              \${cats.map(c => \`<button data-cat="\${c}" class="cat-btn px-4 py-2 rounded-2xl text-sm font-bold \${activeCategory === c ? 'bg-sara-brown text-sara-white' : 'bg-sara-cream text-sara-mocha hover:bg-sara-pink/60'}">\${c === 'All' ? 'All Work' : c + 's'}</button>\`).join('')}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              \${list.map(p => \`
+                <article data-id="\${p.id}" class="proj-card p-6 rounded-[2rem] bg-sara-white border border-sara-pink hover:border-sara-red transition-all cursor-pointer flex flex-col justify-between">
+                  <div>
+                    <div class="flex justify-between items-center mb-4">
+                      <span class="px-3 py-1 rounded-xl bg-sara-pink text-xs font-bold">\${p.category}</span>
+                      <span class="text-xs font-bold">↗</span>
+                    </div>
+                    <h2 class="font-display font-bold text-xl mb-2">\${p.title}</h2>
+                    <p class="text-sm text-sara-mocha mb-5">\${p.summary}</p>
+                  </div>
+                  <div class="text-xs font-semibold text-sara-mocha pt-3 border-t border-sara-cream">\${p.tags.join(' • ')}</div>
+                </article>
+              \`).join('')}
+            </div>
+          </div>\`;
+      } else if (layoutStyle === "split") {
+        app.innerHTML = \`
+          <div class="bg-sara-white min-h-screen">
+            <div class="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-12">
+              <aside class="lg:col-span-4 space-y-6">
+                <span class="inline-block px-3 py-1 rounded-full bg-sara-yellowSoft text-xs font-bold">Portfolio Index</span>
+                <h1 class="font-display font-extrabold text-4xl sm:text-5xl">Sara CS Portfolio</h1>
+                <p class="text-sara-mocha">A structured index of every website, game, and application I create.</p>
+                <nav class="flex flex-wrap lg:flex-col gap-2">
+                  \${cats.map(c => \`<button data-cat="\${c}" class="cat-btn px-4 py-3 rounded-2xl text-sm font-bold text-left \${activeCategory === c ? 'bg-sara-brown text-sara-white' : 'bg-sara-cream border border-sara-pink text-sara-mocha'}">\${c === 'All' ? 'All Creations' : c + 's'}</button>\`).join('')}
+                </nav>
+              </aside>
+              <section class="lg:col-span-8 space-y-4">
+                \${list.map(p => \`
+                  <article data-id="\${p.id}" class="proj-card p-6 rounded-2xl bg-sara-cream hover:bg-sara-pink/40 border border-sara-pink hover:border-sara-brown transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <span class="text-xs font-bold text-sara-red">\${p.num} • \${p.category}</span>
+                      <h2 class="font-display font-extrabold text-xl mt-1">\${p.title}</h2>
+                      <p class="text-sm text-sara-mocha mt-1">\${p.summary}</p>
+                    </div>
+                    <span class="text-xs font-bold shrink-0">Details →</span>
+                  </article>
+                \`).join('')}
+              </section>
+            </div>
+          </div>\`;
+      } else {
+        app.innerHTML = \`
+          <div class="py-10 px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto border-2 border-sara-brown rounded-3xl overflow-hidden bg-sara-white shadow-[6px_6px_0px_#3D251E]">
+              <header class="p-8 sm:p-10 bg-sara-cream border-b-2 border-sara-brown">
+                <h1 class="font-display font-extrabold text-4xl sm:text-5xl mb-2">Sara CS Portfolio</h1>
+                <p class="text-sara-mocha">Websites, games, and apps crafted with clean code and bold simplicity.</p>
+              </header>
+              <div class="p-4 bg-sara-pink/40 border-b-2 border-sara-brown flex flex-wrap gap-2">
+                \${cats.map(c => \`<button data-cat="\${c}" class="cat-btn px-4 py-2 rounded-xl border-2 border-sara-brown text-sm font-extrabold \${activeCategory === c ? 'bg-sara-red text-sara-white' : 'bg-sara-white text-sara-brown'}">\${c === 'All' ? 'All' : c + 's'}</button>\`).join('')}
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-[2px] bg-sara-brown">
+                \${list.map(p => \`
+                  <article data-id="\${p.id}" class="proj-card p-7 bg-sara-white hover:bg-sara-cream cursor-pointer flex flex-col justify-between">
+                    <div>
+                      <div class="flex justify-between mb-3">
+                        <span class="px-3 py-1 rounded-lg border border-sara-brown bg-sara-yellow text-xs font-extrabold">\${p.category}</span>
+                        <span class="font-bold text-sm">#\${p.num}</span>
+                      </div>
+                      <h2 class="font-display font-extrabold text-2xl mb-2">\${p.title}</h2>
+                      <p class="text-sm text-sara-mocha mb-4">\${p.summary}</p>
+                    </div>
+                    <span class="text-xs font-extrabold underline decoration-sara-red decoration-2">Inspect Project</span>
+                  </article>
+                \`).join('')}
+              </div>
+            </div>
+          </div>\`;
+      }
+
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.onclick = () => { activeCategory = btn.getAttribute("data-cat"); render(); };
+      });
+      document.querySelectorAll(".proj-card").forEach(card => {
+        card.onclick = () => {
+          const proj = projects.find(x => x.id === card.getAttribute("data-id"));
+          if (proj) openModal(proj);
+        };
+      });
+    }
+
+    render();
+  <\/script>
+</body>
+</html>`;
+      }
+
+      // Copy Single-File HTML to Clipboard
+      let toastTimer;
+      copyCodeBtn.addEventListener('click', () => {
+        const htmlOutput = buildStandaloneGitHubHTML(activeConcept);
+        clipboardBuffer.classList.remove('sr-only');
+        clipboardBuffer.value = htmlOutput;
+        clipboardBuffer.select();
+        clipboardBuffer.setSelectionRange(0, 999999);
+        document.execCommand('copy');
+        clipboardBuffer.classList.add('sr-only');
+
+        const names = {
+          editorial: 'Editorial Gallery',
+          bento: 'Bento Grid Studio',
+          split: 'Minimal Split Index',
+          bauhaus: 'Bauhaus Minimal'
+        };
+        toastMessage.textContent = `Copied "${names[activeConcept]}" single-file HTML for GitHub!`;
+        toastBanner.classList.remove('opacity-0', 'translate-y-2');
+        toastBanner.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove('opacity-100', 'translate-y-0');
+          toastBanner.classList.add('opacity-0', 'translate-y-2');
+        }, 3000);
+      });
+
+      // Initial render
+      renderStage();
+    });
+  </script>
+</body>
+</html>

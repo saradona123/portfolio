@@ -1,2990 +1,588 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-    <script src="https://tbaria.com/projects/persist.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>y2k board writer - welcome to your secret diary</title>
+  <title>Sara CS Portfolio</title>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    /* Strict Custom Color Palette: Red, Brown, Pink, Yellow, White */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              red: '#D63031',
+              redDark: '#B72627',
+              brown: '#4A3022',
+              pink: '#F8D7DA',
+              pinkSoft: '#FDECEF',
+              yellow: '#F4C430',
+              white: '#FFFFFF'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    /* ==========================================================================
-       Y2K BOARD WRITER - PURE CSS (NO EXTERNAL LIBRARIES / FONTS / IMAGES)
-       Palette: White (#FFFFFF), Light Yellow (#FFF9C4 / #FFFDE7), Light Pink (#FFD6E7 / #FFF0F6)
-       ========================================================================== */
-    :root {
-      --white: #ffffff;
-      --off-white: #fffcfd;
-      --light-yellow: #fff9c4;
-      --pale-yellow: #fffde7;
-      --yellow-border: #f3e078;
-      --light-pink: #ffd6e7;
-      --pale-pink: #fff0f6;
-      --hot-pink: #ff85b3;
-      --deep-pink: #d63384;
-      --text-dark: #4a3541;
-      --text-muted: #8a6d7c;
-      --shadow-y2k: 4px 4px 0px rgba(255, 133, 179, 0.45);
-      --shadow-note: 3px 5px 10px rgba(138, 109, 124, 0.18);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    /* Clean base styling */
     body {
-      font-family: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", Verdana, sans-serif;
-      background-color: var(--pale-pink);
-      /* Y2K Gingham + Sparkle Grid Background in Light Pink, Light Yellow & White */
-      background-image:
-        radial-gradient(var(--hot-pink) 1px, transparent 1px),
-        radial-gradient(#f5d742 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 214, 231, 0.45) 50%, transparent 50%),
-        linear-gradient(rgba(255, 249, 196, 0.45) 50%, transparent 50%);
-      background-size: 40px 40px, 40px 40px, 32px 32px, 32px 32px;
-      background-position: 0 0, 20px 20px, 0 0, 0 0;
-      color: var(--text-dark);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
+      background-color: #FFFFFF;
+      color: #4A3022;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 10px;
-      height: 10px;
+    /* Smooth card hover elevation */
+    .project-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
-    ::-webkit-scrollbar-track {
-      background: var(--pale-yellow);
-      border-left: 2px solid var(--light-pink);
+    .project-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -10px rgba(74, 48, 34, 0.16);
     }
-    ::-webkit-scrollbar-thumb {
-      background: var(--light-pink);
-      border: 2px solid var(--white);
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--hot-pink);
-    }
-
-    /* ==========================================================================
-       Y2K TOP WINDOW BAR & HEADER
-       ========================================================================== */
-    .y2k-window-bar {
-      background: linear-gradient(90deg, #ffd6e7 0%, #fff9c4 50%, #ffffff 100%);
-      border-bottom: 3px solid var(--hot-pink);
-      padding: 8px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      box-shadow: 0 2px 8px rgba(255, 133, 179, 0.25);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .window-title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .app-badge {
-      background: var(--white);
-      border: 2px solid var(--hot-pink);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-weight: bold;
-      font-size: 1rem;
-      color: var(--deep-pink);
-      box-shadow: 2px 2px 0px var(--light-yellow);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      letter-spacing: 0.5px;
-    }
-
-    .welcome-banner {
-      background: var(--light-yellow);
-      border: 2px dashed var(--hot-pink);
-      border-radius: 14px;
-      padding: 4px 14px;
-      font-size: 0.95rem;
-      font-weight: bold;
-      color: var(--text-dark);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      animation: floatBadge 3s ease-in-out infinite;
-    }
-
-    @keyframes floatBadge {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-2px); }
-    }
-
-    .window-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .win-btn {
-      width: 24px;
-      height: 24px;
-      background: var(--white);
-      border: 2px solid var(--hot-pink);
-      border-radius: 6px;
-      font-family: monospace;
-      font-weight: bold;
-      font-size: 12px;
-      color: var(--deep-pink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 1px 1px 0px var(--hot-pink);
-      user-select: none;
-    }
-    .win-btn:hover {
-      background: var(--light-yellow);
-    }
-
-    /* ==========================================================================
-       MARQUEE TICKER (CLASSIC Y2K STUDENT DIARY VIBES)
-       ========================================================================== */
-    .y2k-ticker {
-      background: var(--white);
-      border-bottom: 2px solid var(--light-pink);
-      padding: 4px 0;
-      overflow: hidden;
-      white-space: nowrap;
-      font-size: 0.82rem;
-      color: var(--deep-pink);
-    }
-
-    .ticker-track {
-      display: inline-block;
-      padding-left: 100%;
-      animation: marquee 24s linear infinite;
-    }
-
-    @keyframes marquee {
-      0% { transform: translate(0, 0); }
-      100% { transform: translate(-100%, 0); }
-    }
-
-    /* ==========================================================================
-       MAIN LAYOUT: WRITER SIDEBAR + STICKY NOTE BOARD
-       ========================================================================== */
-    .main-container {
-      display: grid;
-      grid-template-columns: 375px 1fr;
-      gap: 18px;
-      padding: 18px;
-      flex: 1;
-      max-width: 1560px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    @media (max-width: 900px) {
-      .main-container {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* ==========================================================================
-       LEFT PANEL: DIARY WRITER BOX & LIVE CAT BUDDY
-       ========================================================================== */
-    .writer-panel {
-      background: var(--white);
-      border: 3px solid var(--hot-pink);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: var(--shadow-y2k);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      height: fit-content;
-    }
-
-    .panel-header {
-      background: linear-gradient(135deg, var(--light-pink), var(--light-yellow));
-      border: 2px solid var(--white);
-      outline: 2px solid var(--hot-pink);
-      border-radius: 14px;
-      padding: 10px 12px;
-      text-align: center;
-    }
-
-    .panel-header h1 {
-      font-size: 1.25rem;
-      color: var(--deep-pink);
-      text-shadow: 1px 1px 0px var(--white);
-    }
-
-    .panel-header p {
-      font-size: 0.85rem;
-      color: var(--text-dark);
-      margin-top: 3px;
-      font-weight: bold;
-    }
-
-    /* Live Typing Cat Companion */
-    .typing-cat-box {
-      background: var(--pale-yellow);
-      border: 2px dotted var(--hot-pink);
-      border-radius: 16px;
-      padding: 10px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: transform 0.2s ease;
-    }
-
-    .typing-cat-box.bouncing {
-      animation: catBounce 0.45s ease;
-    }
-
-    @keyframes catBounce {
-      0%, 100% { transform: scale(1); }
-      40% { transform: scale(1.06) rotate(-2deg); }
-      70% { transform: scale(0.98) rotate(2deg); }
-    }
-
-    .mini-cat-avatar {
-      width: 58px;
-      height: 58px;
-      flex-shrink: 0;
-      background: var(--white);
-      border: 2px solid var(--light-pink);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .cat-speech-bubble {
-      background: var(--white);
-      border: 2px solid var(--light-pink);
-      border-radius: 12px;
-      padding: 7px 10px;
-      font-size: 0.8rem;
-      color: var(--text-dark);
-      position: relative;
-      flex: 1;
-      line-height: 1.3;
-    }
-
-    /* Form Controls */
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-label {
-      font-size: 0.85rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .y2k-input, .y2k-textarea {
-      width: 100%;
-      border: 2px solid var(--light-pink);
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      color: var(--text-dark);
-      background: var(--off-white);
-      outline: none;
-      transition: all 0.2s ease;
-    }
-
-    .y2k-input:focus, .y2k-textarea:focus {
-      border-color: var(--hot-pink);
-      background: var(--pale-yellow);
-      box-shadow: 0 0 0 3px rgba(255, 214, 231, 0.6);
-    }
-
-    .y2k-textarea {
-      min-height: 105px;
-      resize: vertical;
-      line-height: 1.45;
-    }
-
-    /* Sticky Note Color Picker (White, Light Yellow, Light Pink) */
-    .color-picker-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .color-choice {
-      border: 2px solid #e6cfd9;
-      border-radius: 12px;
-      padding: 8px 6px;
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      user-select: none;
-    }
-
-    .color-choice[data-color="white"] { background-color: #ffffff; }
-    .color-choice[data-color="yellow"] { background-color: #fff9c4; }
-    .color-choice[data-color="pink"] { background-color: #ffd6e7; }
-
-    .color-choice.active {
-      border: 3px solid var(--deep-pink);
-      transform: translateY(-2px);
-      box-shadow: 2px 2px 0px var(--hot-pink);
-    }
-
-    .color-dot {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 1.5px solid var(--text-muted);
-    }
-
-    /* ==========================================================================
-       MEME CAT STICKER STUDIO ("FINISH THE MEME & PUT IN THE NOTE")
-       ========================================================================== */
-    .meme-studio-box {
-      background: linear-gradient(180deg, var(--pale-pink) 0%, var(--pale-yellow) 100%);
-      border: 2.5px dashed var(--hot-pink);
-      border-radius: 18px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .studio-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-    }
-
-    .sticker-gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      max-height: 165px;
-      overflow-y: auto;
-      padding: 4px;
-      background: var(--white);
-      border: 2px solid var(--light-pink);
-      border-radius: 12px;
-    }
-
-    .cat-sticker-thumb {
-      background: var(--off-white);
-      border: 2px solid transparent;
-      border-radius: 10px;
-      padding: 4px 2px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      transition: all 0.15s ease;
-    }
-
-    .cat-sticker-thumb:hover {
-      background: var(--pale-yellow);
-      transform: scale(1.05);
-    }
-
-    .cat-sticker-thumb.selected {
-      background: var(--light-pink);
-      border-color: var(--deep-pink);
-      box-shadow: 2px 2px 0px var(--hot-pink);
-    }
-
-    .cat-sticker-thumb span {
-      font-size: 0.62rem;
-      font-weight: bold;
-      color: var(--text-dark);
-      text-align: center;
-      line-height: 1.1;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    /* Die-cut Vinyl Sticker Effect */
-    .die-cut-sticker {
-      filter: drop-shadow(0px 0px 2px #ffffff)
-              drop-shadow(0px 0px 2px #ffffff)
-              drop-shadow(2px 3px 3px rgba(214, 51, 132, 0.28));
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Finish Meme Customizer Preview Card */
-    .meme-finish-card {
-      background: var(--white);
-      border: 2px solid var(--hot-pink);
-      border-radius: 14px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .meme-preview-badge {
-      width: 78px;
-      height: 78px;
-      flex-shrink: 0;
-      background: var(--pale-yellow);
-      border: 2px dotted var(--hot-pink);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .meme-caption-controls {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .mini-input, .mini-select {
-      width: 100%;
-      border: 1.5px solid var(--light-pink);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      color: var(--text-dark);
-      background: var(--off-white);
-      outline: none;
-    }
-
-    .mini-input:focus, .mini-select:focus {
-      border-color: var(--deep-pink);
-      background: var(--pale-yellow);
-    }
-
-    .studio-btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    /* Step Badge & Post-Write Highlight Pulse for Step 2 */
-    .step-badge {
-      display: inline-block;
-      background: var(--deep-pink);
-      color: var(--white);
-      border-radius: 999px;
-      padding: 1px 8px;
-      font-size: 0.72rem;
-      margin-right: 5px;
-      letter-spacing: 0.3px;
-    }
-
-    .meme-studio-box.step2-ready {
-      background: linear-gradient(180deg, #fff9c4 0%, #ffd6e7 100%);
-      border: 3px solid var(--deep-pink);
-      box-shadow: 0 0 0 4px rgba(255, 133, 179, 0.38);
-      animation: studioGlowPulse 1.4s ease-in-out infinite alternate;
-    }
-
-    @keyframes studioGlowPulse {
-      0% { transform: scale(1); }
-      100% { transform: scale(1.015); }
-    }
-
-    .target-note-pill {
-      background: var(--white);
-      border: 2px solid var(--deep-pink);
-      border-radius: 10px;
-      padding: 6px 9px;
-      font-size: 0.76rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .sticky-note.active-target-note {
-      outline: 3.5px dashed var(--deep-pink);
-      outline-offset: 4px;
-      box-shadow: 0 0 18px rgba(214, 51, 132, 0.38);
-    }
-
-    .studio-action-btn {
-      background: var(--white);
-      border: 2px solid var(--deep-pink);
-      border-radius: 999px;
-      padding: 6px 8px;
-      font-family: inherit;
-      font-size: 0.76rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-align: center;
-    }
-
-    .studio-action-btn.primary {
-      background: linear-gradient(180deg, #ffffff 0%, #fff9c4 100%);
-    }
-
-    .studio-action-btn.active-attached {
-      background: var(--light-pink);
-      color: var(--deep-pink);
-      box-shadow: 2px 2px 0px var(--deep-pink);
-    }
-
-    .studio-action-btn:hover {
-      transform: translateY(-1px);
-      background: var(--light-yellow);
-    }
-
-    .attached-status-pill {
-      background: var(--white);
-      border: 1.5px solid var(--hot-pink);
-      border-radius: 10px;
-      padding: 5px 8px;
-      font-size: 0.75rem;
-      color: var(--deep-pink);
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .detach-mini-btn {
-      background: var(--pale-pink);
-      border: 1px solid var(--deep-pink);
-      border-radius: 6px;
-      padding: 1px 6px;
-      font-size: 0.7rem;
-      color: var(--deep-pink);
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    /* Glossy Y2K Submit Button */
-    .y2k-submit-btn {
-      background: linear-gradient(180deg, #ffffff 0%, #ffd6e7 45%, #ff9ec4 100%);
-      border: 2.5px solid var(--deep-pink);
-      border-radius: 999px;
-      padding: 12px 18px;
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-      cursor: pointer;
-      box-shadow: 0 4px 0px var(--deep-pink);
-      transition: all 0.12s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-shadow: 1px 1px 0px var(--white);
-    }
-
-    .y2k-submit-btn:hover {
-      background: linear-gradient(180deg, #ffffff 0%, #fff9c4 50%, #ffd6e7 100%);
-      transform: translateY(-1px);
-    }
-
-    .y2k-submit-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0px var(--deep-pink);
-    }
-
-    /* ==========================================================================
-       RIGHT PANEL: Y2K STICKY NOTE PINBOARD
-       ========================================================================== */
-    .board-wrapper {
-      background: var(--white);
-      border: 3px solid var(--hot-pink);
-      border-radius: 24px;
-      box-shadow: var(--shadow-y2k);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      min-height: 580px;
-    }
-
-    .board-toolbar {
-      background: linear-gradient(90deg, var(--pale-yellow), var(--pale-pink), var(--white));
-      border-bottom: 2px dashed var(--hot-pink);
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .board-status {
-      font-size: 0.88rem;
-      font-weight: bold;
-      color: var(--text-dark);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .count-pill {
-      background: var(--light-yellow);
-      border: 2px solid var(--hot-pink);
-      border-radius: 999px;
-      padding: 2px 10px;
-      color: var(--deep-pink);
-    }
-
-    .board-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tool-btn {
-      background: var(--white);
-      border: 2px solid var(--light-pink);
-      border-radius: 10px;
-      padding: 5px 10px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: bold;
-      color: var(--text-dark);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .tool-btn:hover {
-      background: var(--light-yellow);
-      border-color: var(--hot-pink);
-    }
-
-    /* Visible Y2K Save Status Badge & Save Button */
-    .save-status-badge {
-      background: var(--white);
-      border: 2px solid var(--hot-pink);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 0.76rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.25s ease;
-    }
-
-    .save-status-badge.flash-saved {
-      background: var(--light-yellow);
-      border-color: var(--deep-pink);
-      transform: scale(1.06);
-      box-shadow: 0 0 0 3px rgba(255, 214, 231, 0.85);
-    }
-
-    .save-now-btn {
-      background: linear-gradient(180deg, #ffffff 0%, #fff9c4 100%);
-      border: 2px solid var(--deep-pink);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-      cursor: pointer;
-      box-shadow: 1px 2px 0px var(--hot-pink);
-      transition: all 0.15s ease;
-    }
-
-    .save-now-btn:hover {
-      background: var(--light-pink);
-      transform: translateY(-1px);
-    }
-
-    .writer-save-bar {
-      background: var(--pale-yellow);
-      border: 1.5px solid var(--light-pink);
-      border-radius: 12px;
-      padding: 6px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    /* Interactive Cork/Pin Board Surface */
-    .pinboard-surface {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      min-height: 520px;
-      background-color: #fffdfd;
-      /* Cute dotted notebook + soft pink/yellow aura */
-      background-image:
-        radial-gradient(#f2b8d0 1.4px, transparent 1.4px),
-        radial-gradient(#f5e17d 1.4px, transparent 1.4px);
-      background-size: 28px 28px;
-      background-position: 0 0, 14px 14px;
-      padding: 24px;
-      overflow: auto;
-    }
-
-    .empty-board-hint {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      text-align: center;
-      background: var(--pale-yellow);
-      border: 2px dashed var(--hot-pink);
-      border-radius: 20px;
-      padding: 24px 30px;
-      max-width: 340px;
-      pointer-events: none;
-    }
-
-    /* ==========================================================================
-       STICKY NOTES (WHITE, LIGHT YELLOW, LIGHT PINK)
-       ========================================================================== */
-    .sticky-note {
-      position: absolute;
-      width: 235px;
-      min-height: 195px;
-      padding: 26px 16px 14px 16px;
-      border-radius: 4px 18px 6px 14px;
-      box-shadow: var(--shadow-note);
-      cursor: grab;
-      user-select: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: box-shadow 0.15s ease, transform 0.15s ease;
-      animation: popInNote 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    @keyframes popInNote {
-      0% { opacity: 0; transform: scale(0.5) rotate(-8deg); }
-      100% { opacity: 1; }
-    }
-
-    .sticky-note:active {
-      cursor: grabbing;
-      box-shadow: 8px 12px 20px rgba(214, 51, 132, 0.25);
-      z-index: 999 !important;
-    }
-
-    /* Note Colors: Strictly White, Light Yellow, Light Pink */
-    .sticky-note.note-white {
-      background: linear-gradient(180deg, #ffffff 0%, #fffafb 100%);
-      border: 2px solid #f7d9e6;
-    }
-    .sticky-note.note-yellow {
-      background: linear-gradient(180deg, #fffde7 0%, #fff9c4 100%);
-      border: 2px solid #f2df74;
-    }
-    .sticky-note.note-pink {
-      background: linear-gradient(180deg, #fff0f6 0%, #ffd6e7 100%);
-      border: 2px solid #ffa8cc;
-    }
-
-    /* Washi Tape Strip on Top of Sticky Note */
-    .washi-tape {
-      position: absolute;
-      top: -11px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-2deg);
-      width: 82px;
-      height: 22px;
-      background: rgba(255, 255, 255, 0.78);
-      border-left: 2px dotted var(--hot-pink);
-      border-right: 2px dotted var(--hot-pink);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.06);
-      pointer-events: none;
-    }
-
-    .note-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1.5px dashed rgba(214, 51, 132, 0.3);
-      padding-bottom: 5px;
-      margin-bottom: 8px;
-      gap: 6px;
-    }
-
-    .note-subject {
-      font-size: 0.8rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-      background: rgba(255, 255, 255, 0.75);
-      padding: 2px 8px;
-      border-radius: 999px;
-      max-width: 150px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .note-delete-btn {
-      background: var(--white);
-      border: 1.5px solid var(--hot-pink);
-      color: var(--deep-pink);
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      font-size: 11px;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .note-delete-btn:hover {
-      background: var(--hot-pink);
-      color: var(--white);
-    }
-
-    .note-body {
-      font-size: 0.92rem;
-      line-height: 1.45;
-      color: var(--text-dark);
-      word-wrap: break-word;
-      white-space: pre-wrap;
-      flex: 1;
-      margin-bottom: 8px;
-      cursor: text;
-      border-radius: 8px;
-      padding: 2px 4px;
-      transition: background 0.15s ease;
-    }
-
-    .note-body:hover {
-      background: rgba(255, 255, 255, 0.55);
-    }
-
-    .note-body[contenteditable="true"]:focus {
-      outline: 2px dashed var(--deep-pink);
-      background: #ffffff;
-    }
-
-    /* Attached Funny Meme Cat Sticker Inside the Sticky Note */
-    .note-meme-sticker-box {
-      background: rgba(255, 255, 255, 0.88);
-      border: 2px dashed var(--hot-pink);
-      border-radius: 14px;
-      padding: 6px 8px;
-      margin-bottom: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 3px;
-      position: relative;
-    }
-
-    .note-meme-sticker-caption {
-      background: var(--light-yellow);
-      border: 1.5px solid var(--hot-pink);
-      border-radius: 8px;
-      padding: 2px 7px;
-      font-size: 0.72rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-      text-transform: uppercase;
-      line-height: 1.2;
-      max-width: 100%;
-      word-break: break-word;
-    }
-
-    .note-actions-inline {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .note-mini-tool {
-      background: var(--white);
-      border: 1.5px solid var(--hot-pink);
-      color: var(--deep-pink);
-      border-radius: 999px;
-      padding: 1px 6px;
-      font-size: 0.68rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .note-mini-tool:hover {
-      background: var(--light-yellow);
-    }
-
-    /* Floating Standalone Vinyl Cat Stickers on the Pinboard */
-    .board-floating-sticker {
-      position: absolute;
-      width: 118px;
-      padding: 6px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 2.5px solid var(--white);
-      outline: 2px solid var(--hot-pink);
-      box-shadow: 3px 5px 10px rgba(214, 51, 132, 0.22);
-      cursor: grab;
-      user-select: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 3px;
-      animation: popInNote 0.3s ease;
-    }
-
-    .board-floating-sticker:active {
-      cursor: grabbing;
-      z-index: 999 !important;
-    }
-
-    .floating-sticker-del {
-      position: absolute;
-      top: -7px;
-      right: -7px;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--white);
-      border: 1.5px solid var(--deep-pink);
-      color: var(--deep-pink);
-      font-size: 10px;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .note-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      border-top: 1px dotted rgba(138, 109, 124, 0.3);
-      padding-top: 5px;
-    }
-
-    .note-sticker-corner {
-      font-size: 1.2rem;
-      filter: drop-shadow(1px 1px 0px var(--white));
-    }
-
-    /* ==========================================================================
-       CUTE FUNNY MEME CAT POPUP (APPEARS EVERY TIME YOU WRITE ON THE BOARD!)
-       ========================================================================== */
-    .meme-cat-toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      width: 310px;
-      max-width: calc(100vw - 32px);
-      background: var(--white);
-      border: 3px solid var(--deep-pink);
-      border-radius: 22px;
-      box-shadow: 6px 6px 0px var(--light-pink), 0 10px 25px rgba(214, 51, 132, 0.25);
-      z-index: 2000;
-      overflow: hidden;
-      transform: translateY(140%) scale(0.85);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    .meme-cat-toast.show {
-      transform: translateY(0) scale(1);
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .meme-cat-topbar {
-      background: linear-gradient(90deg, var(--light-pink), var(--light-yellow));
-      padding: 6px 12px;
-      border-bottom: 2px solid var(--hot-pink);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-    }
-
-    .meme-close-btn {
-      background: var(--white);
-      border: 1.5px solid var(--deep-pink);
-      border-radius: 6px;
-      padding: 0 6px;
-      font-weight: bold;
-      color: var(--deep-pink);
-      cursor: pointer;
-    }
-
-    .meme-cat-content {
-      padding: 12px;
-      background: var(--pale-yellow);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 8px;
-    }
-
-    .meme-svg-stage {
-      width: 120px;
-      height: 105px;
-      background: var(--white);
-      border: 2px dashed var(--hot-pink);
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: wiggleCat 0.8s ease-in-out infinite alternate;
-    }
-
-    @keyframes wiggleCat {
-      0% { transform: rotate(-3deg) scale(1); }
-      100% { transform: rotate(3deg) scale(1.04); }
-    }
-
-    .meme-top-caption {
-      font-size: 0.85rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      color: var(--deep-pink);
-      background: var(--white);
-      border: 1.5px solid var(--light-pink);
-      border-radius: 8px;
-      padding: 3px 10px;
-      letter-spacing: 0.4px;
-    }
-
-    .meme-bottom-caption {
-      font-size: 0.84rem;
-      color: var(--text-dark);
-      font-weight: bold;
-      line-height: 1.3;
-    }
-
-    /* Custom Message Modal (Replaces alert/confirm) */
-    .y2k-modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(255, 214, 231, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 3000;
-      padding: 16px;
-    }
-
-    .y2k-modal-overlay.open {
-      display: flex;
-    }
-
-    .y2k-modal-box {
-      background: var(--white);
-      border: 3px solid var(--deep-pink);
-      border-radius: 20px;
-      padding: 20px;
-      max-width: 340px;
-      width: 100%;
-      text-align: center;
-      box-shadow: var(--shadow-y2k);
-    }
-
-    .modal-btn-row {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin-top: 14px;
-    }
-
-    /* ==========================================================================
-       Y2K AUTH BAR & SIGN UP / LOG IN MODAL
-       ========================================================================== */
-    .auth-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .auth-user-pill {
-      background: var(--white);
-      border: 2px solid var(--hot-pink);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      box-shadow: 1px 1px 0px var(--light-yellow);
-    }
-
-    .auth-pill-btn {
-      background: linear-gradient(180deg, #ffffff 0%, #fff9c4 100%);
-      border: 2px solid var(--deep-pink);
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-      cursor: pointer;
-      box-shadow: 1px 2px 0px var(--hot-pink);
-      transition: all 0.15s ease;
-    }
-
-    .auth-pill-btn.pink {
-      background: linear-gradient(180deg, #ffffff 0%, #ffd6e7 100%);
-    }
-
-    .auth-pill-btn:hover {
-      transform: translateY(-1px);
-      background: var(--light-pink);
-    }
-
-    .auth-form-field {
-      text-align: left;
-      margin-top: 10px;
-    }
-
-    .auth-form-field label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-      margin-bottom: 4px;
-    }
-
-    .pin-input-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .pin-toggle-btn {
-      background: var(--pale-yellow);
-      border: 2px solid var(--light-pink);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: bold;
-      color: var(--deep-pink);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .auth-error-msg {
-      margin-top: 8px;
-      font-size: 0.78rem;
-      font-weight: bold;
-      color: #c9184a;
-      background: #fff0f6;
-      border: 1.5px dashed #ff4d88;
-      border-radius: 10px;
-      padding: 6px 8px;
-      display: none;
-    }
-
-    .auth-error-msg.show {
-      display: block;
-    }
 
-    @media (max-width: 600px) {
-      .pinboard-surface {
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-        align-items: center;
-      }
-      .sticky-note {
-        position: relative !important;
-        left: auto !important;
-        top: auto !important;
-        width: 100%;
-        max-width: 310px;
-      }
+    /* Active filter button state */
+    .filter-btn.active {
+      background-color: #D63031;
+      color: #FFFFFF;
+      border-color: #D63031;
     }
   </style>
 </head>
-<body>
+<body class="bg-brand-white text-brand-brown antialiased min-h-screen flex flex-col">
 
-  <!-- Top Y2K OS Bar -->
-  <header class="y2k-window-bar">
-    <div class="window-title-group">
-      <div class="app-badge">
-        <span>&#10024;</span>
-        <span>y2k board writer</span>
-        <span>&#128150;</span>
-      </div>
-      <div class="welcome-banner">
-        <span>&#128274;</span>
-        <span id="headerWelcomeText">welcome to your secret diary</span>
-        <span>&#11088;</span>
-      </div>
+  <!-- Sticky Minimalist Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-brand-white/95 backdrop-blur-sm border-b border-brand-pink">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- Brand / Title -->
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+        <span class="flex items-center gap-1 p-1.5 rounded-xl bg-brand-pinkSoft border border-brand-pink">
+          <span class="w-2.5 h-2.5 rounded-full bg-brand-red"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-brand-yellow"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-brand-brown"></span>
+        </span>
+        <span class="font-extrabold text-lg sm:text-xl tracking-tight text-brand-brown">
+          Sara CS Portfolio
+        </span>
+      </a>
+
+      <!-- Desktop Filter / Jump Links -->
+      <nav class="hidden md:flex items-center gap-2" aria-label="Primary Navigation">
+        <button type="button" data-nav-filter="All" class="nav-filter-btn px-4 py-2 rounded-full text-sm font-semibold text-brand-brown hover:bg-brand-pinkSoft transition-colors">
+          All
+        </button>
+        <button type="button" data-nav-filter="Websites" class="nav-filter-btn px-4 py-2 rounded-full text-sm font-semibold text-brand-brown hover:bg-brand-pinkSoft transition-colors">
+          Websites
+        </button>
+        <button type="button" data-nav-filter="Games" class="nav-filter-btn px-4 py-2 rounded-full text-sm font-semibold text-brand-brown hover:bg-brand-pinkSoft transition-colors">
+          Games
+        </button>
+        <button type="button" data-nav-filter="Apps" class="nav-filter-btn px-4 py-2 rounded-full text-sm font-semibold text-brand-brown hover:bg-brand-pinkSoft transition-colors">
+          Apps
+        </button>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobileMenuBtn" type="button" aria-label="Toggle menu" class="md:hidden p-2.5 rounded-xl bg-brand-pinkSoft text-brand-brown border border-brand-pink hover:bg-brand-pink transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
     </div>
-    <div class="auth-bar" id="authBar" aria-label="Account controls">
-      <span class="auth-user-pill" id="authUserPill">&#128274; Guest Diary</span>
-      <button type="button" class="auth-pill-btn pink" id="openSignUpBtn">&#10024; Sign Up</button>
-      <button type="button" class="auth-pill-btn" id="openLogInBtn">&#128273; Log In</button>
-      <button type="button" class="auth-pill-btn pink" id="logOutBtn" style="display:none;">&#128075; Log Out</button>
-      <div class="window-controls" aria-hidden="true">
-        <div class="win-btn">_</div>
-        <div class="win-btn">&#9633;</div>
-        <div class="win-btn">&#10005;</div>
-      </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobileMenu" class="hidden md:hidden bg-brand-pinkSoft border-b border-brand-pink px-4 py-3 space-y-1.5">
+      <button type="button" data-nav-filter="All" class="nav-filter-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-brand-brown hover:bg-brand-pink">All</button>
+      <button type="button" data-nav-filter="Websites" class="nav-filter-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-brand-brown hover:bg-brand-pink">Websites</button>
+      <button type="button" data-nav-filter="Games" class="nav-filter-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-brand-brown hover:bg-brand-pink">Games</button>
+      <button type="button" data-nav-filter="Apps" class="nav-filter-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-brand-brown hover:bg-brand-pink">Apps</button>
     </div>
   </header>
 
-  <!-- Retro Y2K Marquee -->
-  <div class="y2k-ticker">
-    <div class="ticker-track">
-      &#10024; welcome to your secret diary &#10024; write your study notes, homework reminders &amp; secret thoughts &#128049; a cute funny meme cat appears every time you post on the board! &#127800; 100% private local diary &#128155;
-    </div>
-  </div>
+  <!-- Main Content -->
+  <main id="top" class="flex-1">
+    <!-- Clean Hero Section -->
+    <section class="bg-brand-pinkSoft border-b border-brand-pink">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-yellow text-brand-brown text-xs font-bold uppercase tracking-wider mb-6">
+            <span class="w-2 h-2 rounded-full bg-brand-red"></span>
+            Computer Science Showcase
+          </span>
 
-  <!-- Main Workspace -->
-  <main class="main-container">
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-brand-brown leading-[1.08] mb-5">
+            Sara CS Portfolio
+          </h1>
 
-    <!-- Left Writer Studio -->
-    <section class="writer-panel" aria-label="Diary Note Writer">
-      <div class="panel-header">
-        <h1>&#128221; y2k board writer</h1>
-        <p>&#10023; welcome to your secret diary &#10023;</p>
-      </div>
+          <p class="text-base sm:text-lg text-brand-brown/85 leading-relaxed mb-8">
+            A clean, modern collection of my creative coding work—featuring <strong>Websites</strong>, <strong>Games</strong>, and <strong>Apps</strong> built with HTML, CSS, and JavaScript.
+          </p>
 
-      <!-- Live Typing Cat Buddy -->
-      <div class="typing-cat-box" id="typingCatBox">
-        <div class="mini-cat-avatar" id="miniCatAvatar">
-          <!-- Default cute inline SVG cat -->
-          <svg viewBox="0 0 100 100" width="52" height="52">
-            <polygon points="18,42 26,12 46,30" fill="#ffd6e7" stroke="#d63384" stroke-width="3"/>
-            <polygon points="82,42 74,12 54,30" fill="#ffd6e7" stroke="#d63384" stroke-width="3"/>
-            <ellipse cx="50" cy="56" rx="34" ry="29" fill="#ffffff" stroke="#d63384" stroke-width="3"/>
-            <circle cx="38" cy="52" r="5" fill="#4a3541"/>
-            <circle cx="36" cy="50" r="1.8" fill="#ffffff"/>
-            <circle cx="62" cy="52" r="5" fill="#4a3541"/>
-            <circle cx="60" cy="50" r="1.8" fill="#ffffff"/>
-            <ellipse cx="29" cy="60" rx="5" ry="3" fill="#ffd6e7"/>
-            <ellipse cx="71" cy="60" rx="5" ry="3" fill="#ffd6e7"/>
-            <polygon points="47,58 53,58 50,62" fill="#ff85b3"/>
-            <path d="M44,65 Q50,70 50,62 Q50,70 56,65" fill="none" stroke="#4a3541" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="cat-speech-bubble" id="catLiveMessage">
-          Meow! Ready to guard your student secrets &amp; study notes! &#128062;
-        </div>
-      </div>
-
-      <!-- Subject / Class Tag -->
-      <div class="form-group">
-        <label class="form-label" for="noteTitleInput">
-          <span><span class="step-badge">STEP 1</span> &#127872; Topic / Class / Mood</span>
-        </label>
-        <input
-          type="text"
-          id="noteTitleInput"
-          class="y2k-input"
-          maxlength="32"
-          placeholder="e.g. Math Quiz, Secret Crush, To-Do..."
-        />
-      </div>
-
-      <!-- Secret Note Content -->
-      <div class="form-group">
-        <label class="form-label" for="noteTextInput">
-          <span>&#9997;&#65039; Write your secret first</span>
-          <span id="charCounter">0/240</span>
-        </label>
-        <textarea
-          id="noteTextInput"
-          class="y2k-textarea"
-          maxlength="240"
-          placeholder="Dear secret diary... write your secret first, then pin it to the board!"
-        ></textarea>
-      </div>
-
-      <!-- Sticky Note Color Selector (White, Light Yellow, Light Pink) -->
-      <div class="form-group">
-        <span class="form-label">&#127912; Sticky Note Color</span>
-        <div class="color-picker-row" id="colorPickerRow">
-          <button type="button" class="color-choice active" data-color="yellow">
-            <span class="color-dot" style="background:#fff9c4;"></span>
-            <span>Light Yellow</span>
-          </button>
-          <button type="button" class="color-choice" data-color="pink">
-            <span class="color-dot" style="background:#ffd6e7;"></span>
-            <span>Light Pink</span>
-          </button>
-          <button type="button" class="color-choice" data-color="white">
-            <span class="color-dot" style="background:#ffffff;"></span>
-            <span>Pure White</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Pin to Board Button (Step 1 Action) -->
-      <button type="button" id="addNoteBtn" class="y2k-submit-btn">
-        <span>&#128204;</span>
-        <span>1. Pin Secret Note to Board!</span>
-        <span>&#10024;</span>
-      </button>
-
-      <!-- Live Auto-Save Status & Manual Save Bar -->
-      <div class="writer-save-bar">
-        <span class="save-status-badge" id="writerSaveBadge">&#128190; Auto-Saved</span>
-        <button type="button" class="save-now-btn" id="writerSaveNowBtn">&#128190; Save Board Now</button>
-      </div>
-
-      <!-- Step 2: Funny Meme Cat Sticker Maker (Unlocks / Highlights AFTER writing & pinning) -->
-      <div class="meme-studio-box" id="memeStudioBox">
-        <div class="studio-header">
-          <span><span class="step-badge">STEP 2</span> &#128049; Add Meme Cat After Writing</span>
-          <span id="selectedCatNameTag">Screaming Cat</span>
-        </div>
-
-        <!-- Target Note Indicator (Shows which written note will receive the sticker) -->
-        <div class="target-note-pill" id="targetNotePill">
-          <span id="targetNoteLabel">&#128203; Target Note: Secret Diary #1</span>
-          <span style="font-size:0.68rem; color:#8a6d7c;">(Click any note to switch)</span>
-        </div>
-
-        <!-- 12 Funny Meme Cat Stickers Grid -->
-        <div class="sticker-gallery-grid" id="stickerGalleryGrid" aria-label="Funny Meme Cat Stickers"></div>
-
-        <!-- Finish the Meme Caption & Preview -->
-        <div class="meme-finish-card">
-          <div class="meme-preview-badge">
-            <div class="die-cut-sticker" id="studioCatPreview"></div>
+          <div class="flex flex-wrap items-center gap-3.5">
+            <a href="#work" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-brand-red hover:bg-brand-redDark text-brand-white text-sm sm:text-base font-bold transition-colors shadow-sm">
+              <span>Explore My Work</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+            <a href="data.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-brand-white hover:bg-brand-pink text-brand-brown border-2 border-brand-brown text-sm sm:text-base font-bold transition-colors">
+              <span>Open data.html</span>
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
-          <div class="meme-caption-controls">
-            <label for="memePresetSelect" style="font-size: 0.72rem; font-weight: bold; color: #d63384;">
-              Finish the meme caption:
-            </label>
-            <select id="memePresetSelect" class="mini-select" aria-label="Preset meme captions">
-              <option value="CUSTOM">-- Write your own meme text --</option>
-              <option value="HOMEWORK DUE IN 5 MINS!!">HOMEWORK DUE IN 5 MINS!!</option>
-              <option value="NO THOUGHTS HEAD EMPTY">NO THOUGHTS HEAD EMPTY</option>
-              <option value="BRAINCELL LOADING 1%...">BRAINCELL LOADING 1%...</option>
-              <option value="SURVIVED 8AM CLASS!!">SURVIVED 8AM CLASS!!</option>
-              <option value="SPILL THE DIARY TEA!!">SPILL THE DIARY TEA!!</option>
-              <option value="10/10 BIG BRAIN ENERGY">10/10 BIG BRAIN ENERGY</option>
-              <option value="I NEED BOBA RIGHT NOW">I NEED BOBA RIGHT NOW</option>
-              <option value="DON'T TALK TO ME I'M STUDYING">DON'T TALK TO ME I'M STUDYING</option>
-            </select>
-            <input
-              type="text"
-              id="customMemeCaptionInput"
-              class="mini-input"
-              maxlength="36"
-              placeholder="Finish meme caption..."
-            />
-          </div>
-        </div>
-
-        <!-- Slap Finished Meme Cat onto the Written Note or Stick on Board -->
-        <div class="studio-btn-row">
-          <button type="button" id="putInNoteBtn" class="studio-action-btn primary">
-            &#128049; 2. Put Meme on Written Note!
-          </button>
-          <button type="button" id="stickOnBoardBtn" class="studio-action-btn">
-            &#10024; Stick Free on Board
-          </button>
         </div>
       </div>
     </section>
 
-    <!-- Right Sticky Note Pinboard -->
-    <section class="board-wrapper" aria-label="Secret Diary Pinboard">
-      <div class="board-toolbar">
-        <div class="board-status">
-          <span>&#128203; My Diary Board</span>
-          <span class="count-pill" id="noteCountPill">0 notes</span>
-          <span class="save-status-badge" id="boardSaveBadge">&#128190; Ready</span>
-          <span class="save-status-badge" id="cloudSyncBadge">&#128190; Local Backup Active</span>
+    <!-- Filterable "My Work" Project Grid -->
+    <section id="work" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-brand-pinkSoft border border-brand-pink text-brand-brown text-xs font-bold uppercase tracking-wider mb-2.5">
+            Projects
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-brown">
+            My Work
+          </h2>
+          <p id="projectCount" class="text-sm text-brand-brown/75 mt-1.5">
+            Showing 4 projects
+          </p>
         </div>
-        <div class="board-actions">
-          <button type="button" class="save-now-btn" id="syncSheetBtn">&#128260; Sync from Sheet</button>
-          <button type="button" class="save-now-btn" id="toolbarSaveNowBtn">&#128190; Save Board Now</button>
-          <button type="button" class="tool-btn" id="exportDiaryBtn">&#128229; Export Secret Diary (.json)</button>
-          <button type="button" class="tool-btn" id="importDiaryBtn">&#128228; Import / Restore Diary (.json)</button>
-          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
-          <button type="button" class="tool-btn" id="tidyBoardBtn">&#10024; Tidy Notes</button>
-          <button type="button" class="tool-btn" id="summonCatBtn">&#128049; Pet Meme Cat</button>
-          <button type="button" class="tool-btn" id="clearBoardBtn">&#128465;&#65039; Clear All</button>
+
+        <!-- Category Filter Buttons -->
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter projects">
+          <button type="button" data-filter="All" class="filter-btn active px-4 py-2 rounded-full border border-brand-brown text-sm font-semibold text-brand-brown hover:bg-brand-pinkSoft transition-colors">
+            All
+          </button>
+          <button type="button" data-filter="Websites" class="filter-btn px-4 py-2 rounded-full border border-brand-brown text-sm font-semibold text-brand-brown hover:bg-brand-pinkSoft transition-colors">
+            Websites
+          </button>
+          <button type="button" data-filter="Games" class="filter-btn px-4 py-2 rounded-full border border-brand-brown text-sm font-semibold text-brand-brown hover:bg-brand-pinkSoft transition-colors">
+            Games
+          </button>
+          <button type="button" data-filter="Apps" class="filter-btn px-4 py-2 rounded-full border border-brand-brown text-sm font-semibold text-brand-brown hover:bg-brand-pinkSoft transition-colors">
+            Apps
+          </button>
         </div>
       </div>
 
-      <div class="pinboard-surface" id="pinboardSurface">
-        <div class="empty-board-hint" id="emptyBoardHint">
-          <div style="font-size: 2rem; margin-bottom: 6px;">&#128214;&#10024;</div>
-          <div style="font-weight: bold; color: #d63384; margin-bottom: 4px;">
-            welcome to your secret diary!
-          </div>
-          <div style="font-size: 0.85rem; color: #4a3541;">
-            Write a sticky note on the left and pin it here. A funny meme cat will cheer you on every time!
-          </div>
-        </div>
+      <!-- Dynamic Project Cards Grid -->
+      <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <!-- Cards are rendered cleanly by JavaScript below -->
       </div>
     </section>
   </main>
 
-  <!-- Cute Funny Meme Cat Popup -->
-  <aside class="meme-cat-toast" id="memeCatToast" role="status" aria-live="polite">
-    <div class="meme-cat-topbar">
-      <span>&#128049; Y2K_MEME_CAT.EXE</span>
-      <button type="button" class="meme-close-btn" id="closeMemeBtn" aria-label="Close meme cat">x</button>
-    </div>
-    <div class="meme-cat-content">
-      <div class="meme-top-caption" id="memeTopText">WHEN YOU WRITE NOTES</div>
-      <div class="meme-svg-stage" id="memeSvgStage"></div>
-      <div class="meme-bottom-caption" id="memeBottomText">10/10 big brain student energy!</div>
-    </div>
-  </aside>
-
-  <!-- Custom Y2K Confirmation / Alert Modal -->
-  <div class="y2k-modal-overlay" id="y2kModalOverlay">
-    <div class="y2k-modal-box">
-      <div style="font-size: 1.6rem; margin-bottom: 6px;">&#128049;&#10024;</div>
-      <p id="y2kModalText" style="font-weight: bold; font-size: 0.95rem;"></p>
-      <div class="modal-btn-row" id="y2kModalButtons"></div>
-    </div>
-  </div>
-
-  <!-- Y2K Sign Up / Log In Modal (Username + Made-Up 4-Digit PIN) -->
-  <div class="y2k-modal-overlay" id="authModalOverlay">
-    <div class="y2k-modal-box">
-      <div style="font-size: 1.6rem; margin-bottom: 4px;">&#128274;&#128049;&#10024;</div>
-      <h2 id="authModalTitle" style="font-size: 1.15rem; color: #d63384; margin-bottom: 4px;">Sign Up</h2>
-      <p id="authModalSubtitle" style="font-size: 0.78rem; color: #8a6d7c; margin-bottom: 6px;">
-        Pick a username &amp; a made-up 4-digit PIN for your private diary key!
-      </p>
-
-      <div class="auth-form-field">
-        <label for="authUsernameInput">&#127872; Username (letters, numbers, _)</label>
-        <input
-          type="text"
-          id="authUsernameInput"
-          class="y2k-input"
-          maxlength="20"
-          autocomplete="off"
-          placeholder="e.g. pink_cat_2000"
-        />
+  <!-- Footer with One-Click Copy Single-File HTML Button -->
+  <footer class="bg-brand-pinkSoft border-t border-brand-pink py-8 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 text-sm font-medium text-brand-brown">
+        <span class="w-2.5 h-2.5 rounded-full bg-brand-red"></span>
+        <span>© <span id="currentYear"></span> Sara CS Portfolio</span>
       </div>
 
-      <div class="auth-form-field">
-        <label for="authPinInput">&#128273; Made-up 4-Digit PIN</label>
-        <div class="pin-input-row">
-          <input
-            type="password"
-            id="authPinInput"
-            class="y2k-input"
-            maxlength="4"
-            inputmode="numeric"
-            autocomplete="off"
-            placeholder="0000"
-            style="letter-spacing: 6px; font-weight: bold; text-align: center;"
-          />
-          <button type="button" class="pin-toggle-btn" id="togglePinVisBtn">Show</button>
+      <button id="copySourceBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-yellow hover:bg-brand-white text-brand-brown border border-brand-brown text-xs sm:text-sm font-bold transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+        </svg>
+        <span>Copy Single-File HTML</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Minimal Preview Modal -->
+  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-brand-brown/60 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-brand-white w-full max-w-lg rounded-3xl border-2 border-brand-brown overflow-hidden shadow-xl">
+      <!-- Modal Artwork Banner -->
+      <div id="modalArtwork" class="h-40 w-full border-b border-brand-pink overflow-hidden"></div>
+
+      <!-- Modal Details -->
+      <div class="p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2">
+            <span id="modalCategory" class="px-3 py-1 rounded-full bg-brand-pinkSoft border border-brand-pink text-brand-brown text-xs font-bold"></span>
+            <span id="modalBadge" class="px-3 py-1 rounded-full bg-brand-yellow text-brand-brown text-xs font-bold"></span>
+          </div>
+          <button id="closeModalBtn" type="button" aria-label="Close modal" class="w-9 h-9 rounded-full bg-brand-pinkSoft hover:bg-brand-pink text-brand-brown flex items-center justify-center transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <h3 id="modalTitle" class="text-2xl font-extrabold text-brand-brown mb-2"></h3>
+        <p id="modalDescription" class="text-sm sm:text-base text-brand-brown/85 leading-relaxed mb-5"></p>
+
+        <div id="modalTags" class="flex flex-wrap gap-2 mb-6"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-brand-pink">
+          <a id="modalLink" href="#" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-red hover:bg-brand-redDark text-brand-white text-sm font-bold transition-colors">
+            <span id="modalLinkLabel">Open Project</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <button id="modalCloseFooterBtn" type="button" class="px-4 py-2 rounded-full text-sm font-semibold text-brand-brown hover:bg-brand-pinkSoft transition-colors">
+            Close
+          </button>
         </div>
       </div>
-
-      <div class="auth-error-msg" id="authErrorMsg" role="alert"></div>
-
-      <div class="modal-btn-row">
-        <button type="button" class="tool-btn" id="authCancelBtn">Cancel</button>
-        <button type="button" class="auth-pill-btn pink" id="authSubmitBtn" style="padding: 7px 18px; font-size: 0.88rem;">
-          Create Diary!
-        </button>
-      </div>
     </div>
   </div>
 
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300 px-5 py-3 rounded-full bg-brand-brown text-brand-white text-xs sm:text-sm font-bold border border-brand-yellow shadow-lg">
+    <span id="toastMessage">Copied!</span>
+  </div>
+
+  <!-- Hidden Textarea for Reliable Clipboard Copy in Iframes -->
+  <textarea id="clipboardHelper" class="sr-only" readonly aria-hidden="true"></textarea>
+
   <script>
-    /* ==========================================================================
-       GOOGLE FORM & GOOGLE SHEETS PERSISTENT DATABASE CONFIGURATION
-       (Paste your URLs & entry.xxxxxx IDs below to enable live Cloud Sync!)
-       ========================================================================== */
-    // Example: "https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse"
-    const GOOGLE_FORM_ACTION_URL = "";
-
-    // Example: "https://docs.google.com/spreadsheets/d/e/YOUR_SHEET_ID/pub?output=csv"
-    const GOOGLE_SHEET_CSV_URL = "";
-
-    // Exact mapping of your 9 Google Form questions in order:
-    const FORM_FIELDS = {
-      noteId: "entry.111111",      // Question 1: Note ID
-      title: "entry.222222",       // Question 2: Topic / Class / Mood
-      text: "entry.333333",        // Question 3: Secret Note Text
-      color: "entry.444444",       // Question 4: Sticky Note Color
-      deco: "entry.555555",        // Question 5: Y2K Deco / Status
-      memeCatId: "entry.666666",   // Question 6: Funny Meme Cat ID
-      memeCaption: "entry.777777", // Question 7: Meme Cat Caption
-      posX: "entry.888888",        // Question 8: Board X Position
-      posY: "entry.999999"         // Question 9: Board Y Position
-    };
-
-    /* ==========================================================================
-       Y2K BOARD WRITER - VANILLA JS (NO EXTERNAL LIBRARIES, NO CAMERA/MIC/GPS)
-       ========================================================================== */
-    (function () {
-      const USERS_STORAGE_KEY = "y2k_board_users";
-      const CURRENT_USER_KEY = "y2k_board_current_user";
-      const LEGACY_STORAGE_KEY = "y2k_board_writer_notes_v2";
-      const LEGACY_STICKERS_KEY = "y2k_board_writer_stickers_v2";
-
-      // DOM Elements
-      const headerWelcomeText = document.getElementById("headerWelcomeText");
-      const authUserPill = document.getElementById("authUserPill");
-      const openSignUpBtn = document.getElementById("openSignUpBtn");
-      const openLogInBtn = document.getElementById("openLogInBtn");
-      const logOutBtn = document.getElementById("logOutBtn");
-      const authModalOverlay = document.getElementById("authModalOverlay");
-      const authModalTitle = document.getElementById("authModalTitle");
-      const authModalSubtitle = document.getElementById("authModalSubtitle");
-      const authUsernameInput = document.getElementById("authUsernameInput");
-      const authPinInput = document.getElementById("authPinInput");
-      const togglePinVisBtn = document.getElementById("togglePinVisBtn");
-      const authErrorMsg = document.getElementById("authErrorMsg");
-      const authCancelBtn = document.getElementById("authCancelBtn");
-      const authSubmitBtn = document.getElementById("authSubmitBtn");
-
-      const noteTitleInput = document.getElementById("noteTitleInput");
-      const noteTextInput = document.getElementById("noteTextInput");
-      const charCounter = document.getElementById("charCounter");
-      const colorPickerRow = document.getElementById("colorPickerRow");
-      const memeStudioBox = document.getElementById("memeStudioBox");
-      const targetNoteLabel = document.getElementById("targetNoteLabel");
-      const stickerGalleryGrid = document.getElementById("stickerGalleryGrid");
-      const selectedCatNameTag = document.getElementById("selectedCatNameTag");
-      const studioCatPreview = document.getElementById("studioCatPreview");
-      const memePresetSelect = document.getElementById("memePresetSelect");
-      const customMemeCaptionInput = document.getElementById("customMemeCaptionInput");
-      const putInNoteBtn = document.getElementById("putInNoteBtn");
-      const stickOnBoardBtn = document.getElementById("stickOnBoardBtn");
-      const addNoteBtn = document.getElementById("addNoteBtn");
-      const pinboardSurface = document.getElementById("pinboardSurface");
-      const emptyBoardHint = document.getElementById("emptyBoardHint");
-      const noteCountPill = document.getElementById("noteCountPill");
-      const tidyBoardBtn = document.getElementById("tidyBoardBtn");
-      const summonCatBtn = document.getElementById("summonCatBtn");
-      const clearBoardBtn = document.getElementById("clearBoardBtn");
-      const writerSaveBadge = document.getElementById("writerSaveBadge");
-      const boardSaveBadge = document.getElementById("boardSaveBadge");
-      const cloudSyncBadge = document.getElementById("cloudSyncBadge");
-      const syncSheetBtn = document.getElementById("syncSheetBtn");
-      const writerSaveNowBtn = document.getElementById("writerSaveNowBtn");
-      const toolbarSaveNowBtn = document.getElementById("toolbarSaveNowBtn");
-      const exportDiaryBtn = document.getElementById("exportDiaryBtn");
-      const importDiaryBtn = document.getElementById("importDiaryBtn");
-      const importFileInput = document.getElementById("importFileInput");
-
-      // Cat Companion & Meme Popup Elements
-      const typingCatBox = document.getElementById("typingCatBox");
-      const catLiveMessage = document.getElementById("catLiveMessage");
-      const memeCatToast = document.getElementById("memeCatToast");
-      const memeTopText = document.getElementById("memeTopText");
-      const memeSvgStage = document.getElementById("memeSvgStage");
-      const memeBottomText = document.getElementById("memeBottomText");
-      const closeMemeBtn = document.getElementById("closeMemeBtn");
-
-      // Modal Elements
-      const y2kModalOverlay = document.getElementById("y2kModalOverlay");
-      const y2kModalText = document.getElementById("y2kModalText");
-      const y2kModalButtons = document.getElementById("y2kModalButtons");
-
-      // State
-      let currentUser = null; // null = Guest Diary
-      let authMode = "signup"; // "signup" or "login"
-      let notes = [];
-      let boardStickers = [];
-      let selectedColor = "yellow";
-      let selectedCatId = "screaming-homework";
-      let activeTargetNoteId = null; // Tracks the note just written (or clicked) to receive the meme cat sticker
-      let topZIndex = 10;
-      let memeTimeout = null;
-      let lastMemeIndex = -1;
-
-      // 12 Hilarious Custom Inline SVG Meme Cat Stickers (White, Light Yellow, Light Pink Palette)
-      const MEME_CAT_STICKERS = [
-        {
-          id: "screaming-homework",
-          name: "Screaming Cat",
-          defaultCaption: "HOMEWORK DUE IN 5 MINS!!",
-          svg: `
-            <svg viewBox="0 0 120 100" width="66" height="56">
-              <polygon points="20,44 28,10 48,30" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <polygon points="100,44 92,10 72,30" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <ellipse cx="60" cy="56" rx="37" ry="31" fill="#ffffff" stroke="#d63384" stroke-width="3.5"/>
-              <circle cx="43" cy="46" r="8" fill="#fff9c4" stroke="#4a3541" stroke-width="2.5"/>
-              <circle cx="43" cy="46" r="2.5" fill="#4a3541"/>
-              <circle cx="77" cy="46" r="8" fill="#fff9c4" stroke="#4a3541" stroke-width="2.5"/>
-              <circle cx="77" cy="46" r="2.5" fill="#4a3541"/>
-              <ellipse cx="60" cy="68" rx="13" ry="14" fill="#ff85b3" stroke="#4a3541" stroke-width="2.5"/>
-              <path d="M51,64 Q60,60 69,64" fill="none" stroke="#ffffff" stroke-width="2"/>
-              <text x="8" y="25" font-size="14" fill="#d63384" font-weight="bold">!!</text>
-              <text x="98" y="25" font-size="14" fill="#d63384" font-weight="bold">!!</text>
-            </svg>`
-        },
-        {
-          id: "confused-math",
-          name: "Math Cat",
-          defaultCaption: "2 + 2 = FISH??",
-          svg: `
-            <svg viewBox="0 0 120 100" width="66" height="56">
-              <polygon points="22,42 30,12 50,30" fill="#fff9c4" stroke="#d63384" stroke-width="3.5"/>
-              <polygon points="98,42 90,12 70,30" fill="#fff9c4" stroke="#d63384" stroke-width="3.5"/>
-              <ellipse cx="60" cy="58" rx="35" ry="29" fill="#ffffff" stroke="#d63384" stroke-width="3.5"/>
-              <circle cx="44" cy="54" r="6" fill="#4a3541"/>
-              <circle cx="42" cy="52" r="2" fill="#ffffff"/>
-              <ellipse cx="76" cy="54" rx="7" ry="4" fill="#4a3541"/>
-              <path d="M52,69 Q60,64 68,69" fill="none" stroke="#4a3541" stroke-width="2.5" stroke-linecap="round"/>
-              <text x="10" y="22" font-size="13" fill="#d63384" font-weight="bold">x&#178;?</text>
-              <text x="86" y="22" font-size="13" fill="#d63384" font-weight="bold">&#960;=?</text>
-            </svg>`
-        },
-        {
-          id: "y2k-shades",
-          name: "Y2K Cool Cat",
-          defaultCaption: "TOO COOL FOR POP QUIZ",
-          svg: `
-            <svg viewBox="0 0 120 100" width="66" height="56">
-              <polygon points="22,42 30,10 50,30" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <polygon points="98,42 90,10 70,30" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <ellipse cx="60" cy="56" rx="36" ry="30" fill="#ffffff" stroke="#d63384" stroke-width="3.5"/>
-              <polygon points="31,45 57,45 53,59 35,59" fill="#ff85b3" stroke="#4a3541" stroke-width="2.5"/>
-              <polygon points="63,45 89,45 85,59 67,59" fill="#ff85b3" stroke="#4a3541" stroke-width="2.5"/>
-              <line x1="57" y1="48" x2="63" y2="48" stroke="#4a3541" stroke-width="3"/>
-              <path d="M50,69 Q60,76 70,69" fill="none" stroke="#4a3541" stroke-width="2.8" stroke-linecap="round"/>
-              <text x="90" y="22" font-size="14">&#10024;</text>
-            </svg>`
-        },
-        {
-          id: "crying-banana",
-          name: "Banana Cat",
-          defaultCaption: "CRYING IN BANANA SUIT",
-          svg: `
-            <svg viewBox="0 0 120 100" width="66" height="56">
-              <!-- Yellow Banana Hood -->
-              <path d="M32,88 Q20,38 56,10 Q95,28 88,88 Z" fill="#fff9c4" stroke="#d63384" stroke-width="3.5"/>
-              <ellipse cx="60" cy="58" rx="25" ry="23" fill="#ffffff" stroke="#d63384" stroke-width="2.5"/>
-              <path d="M45,54 Q50,47 55,54" fill="none" stroke="#4a3541" stroke-width="2.5"/>
-              <path d="M65,54 Q70,47 75,54" fill="none" stroke="#4a3541" stroke-width="2.5"/>
-              <ellipse cx="44" cy="63" rx="3.5" ry="6" fill="#ffd6e7" stroke="#d63384" stroke-width="1.5"/>
-              <ellipse cx="76" cy="63" rx="3.5" ry="6" fill="#ffd6e7" stroke="#d63384" stroke-width="1.5"/>
-              <path d="M53,70 Q60,64 67,70" fill="none" stroke="#4a3541" stroke-width="2.5"/>
-            </svg>`
-        },
-        {
-          id: "blep-derp",
-          name: "Blep Cat",
-          defaultCaption: "NO THOUGHTS HEAD EMPTY",
-          svg: `
-            <svg viewBox="0 0 120 100" width="66" height="56">
-              <polygon points="22,42 30,10 50,30" fill="#fff9c4" stroke="#d63384" stroke-width="3.5"/>
-              <polygon points="98,42 90,10 70,30" fill="#fff9c4" stroke="#d63384" stroke-width="3.5"/>
-              <ellipse cx="60" cy="58" rx="37" ry="30" fill="#ffffff" stroke="#d63384" stroke-width="3.5"/>
-              <circle cx="42" cy="52" r="9" fill="#ffffff" stroke="#4a3541" stroke-width="2.5"/>
-              <circle cx="39" cy="52" r="3.5" fill="#4a3541"/>
-              <circle cx="78" cy="52" r="9" fill="#ffffff" stroke="#4a3541" stroke-width="2.5"/>
-              <circle cx="81" cy="52" r="3.5" fill="#4a3541"/>
-              <path d="M53,67 Q60,79 67,67 Z" fill="#ff85b3" stroke="#d63384" stroke-width="2"/>
-            </svg>`
-        },
-        {
-          id: "sleepy-8am",
-          name: "Sleepy 8AM Cat",
-          defaultCaption: "Zzz... 5 MORE MINUTES",
-          svg: `
-            <svg viewBox="0 0 120 100" width="66" height="56">
-              <polygon points="22,44 30,14 50,32" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <polygon points="98,44 90,14 70,32" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <ellipse cx="60" cy="58" rx="36" ry="29" fill="#fffde7" stroke="#d63384" stroke-width="3.5"/>
-              <path d="M38,56 Q45,62 52,56" fill="none" stroke="#4a3541" stroke-width="2.8" stroke-linecap="round"/>
-              <path d="M68,56 Q75,62 82,56" fill="none" stroke="#4a3541" stroke-width="2.8" stroke-linecap="round"/>
-              <circle cx="73" cy="68" r="8" fill="#ffffff" stroke="#ff85b3" stroke-width="2"/>
-              <text x="84" y="24" font-size="13" fill="#d63384" font-weight="bold">zZz</text>
-            </svg>`
-        },
-        {
-          id: "boba-sip",
-          name: "Boba Study Cat",
-          defaultCaption: "FUELED BY PINK BOBA",
-          svg: `
-            <svg viewBox="0 0 120 100" width="66" height="56">
-              <polygon points="22,42 30,10 50,30" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <polygon points="98,42 90,10 70,30" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <ellipse cx="60" cy="54" rx="34" ry="28" fill="#ffffff" stroke="#d63384" stroke-width="3.5"/>
-              <circle cx="45" cy="48" r="5" fill="#4a3541"/>
-              <circle cx="75" cy="48" r="5" fill="#4a3541"/>
-              <!-- Boba cup -->
-              <rect x="49" y="62" width="22" height="28" rx="4" fill="#ffd6e7" stroke="#d63384" stroke-width="2.5"/>
-              <line x1="60" y1="53" x2="64" y2="62" stroke="#d63384" stroke-width="3"/>
-              <circle cx="55" cy="84" r="2.2" fill="#4a3541"/>
-              <circle cx="65" cy="84" r="2.2" fill="#4a3541"/>
-              <circle cx="60" cy="80" r="2.2" fill="#4a3541"/>
-            </svg>`
-        },
-        {
-          id: "side-eye",
-          name: "Side-Eye Cat",
-          defaultCaption: "BOMBACTIC SIDE EYE...",
-          svg: `
-            <svg viewBox="0 0 120 100" width="66" height="56">
-              <polygon points="22,42 30,10 50,30" fill="#fff9c4" stroke="#d63384" stroke-width="3.5"/>
-              <polygon points="98,42 90,10 70,30" fill="#fff9c4" stroke="#d63384" stroke-width="3.5"/>
-              <ellipse cx="60" cy="56" rx="36" ry="30" fill="#ffffff" stroke="#d63384" stroke-width="3.5"/>
-              <ellipse cx="44" cy="52" rx="9" ry="6" fill="#fffde7" stroke="#4a3541" stroke-width="2.5"/>
-              <circle cx="38" cy="52" r="3.5" fill="#4a3541"/>
-              <ellipse cx="76" cy="52" rx="9" ry="6" fill="#fffde7" stroke="#4a3541" stroke-width="2.5"/>
-              <circle cx="70" cy="52" r="3.5" fill="#4a3541"/>
-              <line x1="51" y1="68" x2="69" y2="66" stroke="#4a3541" stroke-width="2.8" stroke-linecap="round"/>
-            </svg>`
-        },
-        {
-          id: "hacker-typing",
-          name: "Typing Cat",
-          defaultCaption: "TYPING ESSAY AT 11:59PM",
-          svg: `
-            <svg viewBox="0 0 120 100" width="66" height="56">
-              <polygon points="24,40 32,10 50,28" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <polygon points="96,40 88,10 70,28" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <ellipse cx="60" cy="52" rx="34" ry="27" fill="#ffffff" stroke="#d63384" stroke-width="3.5"/>
-              <circle cx="46" cy="48" r="5" fill="#4a3541"/>
-              <circle cx="74" cy="48" r="5" fill="#4a3541"/>
-              <path d="M54,58 Q60,63 66,58" fill="none" stroke="#4a3541" stroke-width="2.5"/>
-              <rect x="26" y="75" width="68" height="15" rx="5" fill="#fff9c4" stroke="#d63384" stroke-width="2.5"/>
-              <ellipse cx="44" cy="75" rx="8" ry="5" fill="#ffffff" stroke="#d63384" stroke-width="2"/>
-              <ellipse cx="76" cy="75" rx="8" ry="5" fill="#ffffff" stroke="#d63384" stroke-width="2"/>
-            </svg>`
-        },
-        {
-          id: "loading-brain",
-          name: "Loading Cat",
-          defaultCaption: "BRAINCELL LOADING 1%...",
-          svg: `
-            <svg viewBox="0 0 120 100" width="66" height="56">
-              <polygon points="22,44 30,14 50,32" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <polygon points="98,44 90,14 70,32" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <ellipse cx="60" cy="58" rx="35" ry="29" fill="#ffffff" stroke="#d63384" stroke-width="3.5"/>
-              <circle cx="44" cy="54" r="5" fill="#4a3541"/>
-              <circle cx="76" cy="54" r="5" fill="#4a3541"/>
-              <circle cx="60" cy="68" r="4" fill="#ff85b3"/>
-              <!-- Spinning loading ring above head -->
-              <circle cx="60" cy="16" r="9" fill="none" stroke="#ffd6e7" stroke-width="3.5"/>
-              <path d="M60,7 A9,9 0 0,1 69,16" fill="none" stroke="#d63384" stroke-width="3.5" stroke-linecap="round"/>
-            </svg>`
-        },
-        {
-          id: "princess-bow",
-          name: "Sparkle Cat",
-          defaultCaption: "MAIN CHARACTER ENERGY",
-          svg: `
-            <svg viewBox="0 0 120 100" width="66" height="56">
-              <polygon points="22,42 30,12 50,30" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <polygon points="98,42 90,12 70,30" fill="#ffd6e7" stroke="#d63384" stroke-width="3.5"/>
-              <ellipse cx="60" cy="58" rx="35" ry="29" fill="#fff0f6" stroke="#d63384" stroke-width="3.5"/>
-              <polygon points="60,24 44,14 44,34" fill="#ff85b3" stroke="#d63384" stroke-width="2"/>
-              <polygon points="60,24 76,14 76,34" fill="#ff85b3" stroke="#d63384" stroke-width="2"/>
-              <circle cx="60" cy="24" r="4.5" fill="#fff9c4" stroke="#d63384" stroke-width="2"/>
-              <circle cx="44" cy="54" r="6" fill="#4a3541"/>
-              <circle cx="42" cy="51" r="2.2" fill="#ffffff"/>
-              <circle cx="76" cy="54" r="6" fill="#4a3541"/>
-              <circle cx="74" cy="51" r="2.2" fill="#ffffff"/>
-              <path d="M52,66 Q60,73 68,66" fill="none" stroke="#4a3541" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>`
-        },
-        {
-          id: "shocked-gasp",
-          name: "OMG Gasp Cat",
-          defaultCaption: "SPILL THE DIARY TEA!!",
-          svg: `
-            <svg viewBox="0 0 120 100" width="66" height="56">
-              <polygon points="22,42 28,10 48,30" fill="#fff9c4" stroke="#d63384" stroke-width="3.5"/>
-              <polygon points="98,42 92,10 72,30" fill="#fff9c4" stroke="#d63384" stroke-width="3.5"/>
-              <ellipse cx="60" cy="56" rx="36" ry="30" fill="#ffffff" stroke="#d63384" stroke-width="3.5"/>
-              <circle cx="44" cy="49" r="7" fill="#4a3541"/>
-              <circle cx="41" cy="46" r="2.5" fill="#ffffff"/>
-              <circle cx="76" cy="49" r="7" fill="#4a3541"/>
-              <circle cx="73" cy="46" r="2.5" fill="#ffffff"/>
-              <ellipse cx="60" cy="68" rx="7" ry="9" fill="#ff85b3" stroke="#4a3541" stroke-width="2.5"/>
-              <circle cx="28" cy="64" r="9" fill="#ffffff" stroke="#d63384" stroke-width="2.5"/>
-              <circle cx="92" cy="64" r="9" fill="#ffffff" stroke="#d63384" stroke-width="2.5"/>
-            </svg>`
-        }
-      ];
-
-      const TYPING_REACTIONS = [
-        "Step 1: Write your secret in the box, then pin it to the board! \u2728",
-        "Keep typing your diary secret! After pinning, you'll add a funny meme cat! \uD83D\uDC31",
-        "Meow!! Pin your note to the board first, then finish your meme cat sticker! \uD83D\uDCDA",
-        "Your secret is 100% safe with me \uD83D\uDD12",
-        "Y2K aesthetic level: 1000% sparkling! \uD83D\uDC96"
-      ];
-
-      // Initialize App
-      async function init() {
-        currentUser = getStoredCurrentUser();
-        updateAuthUI();
-        loadData();
-        renderStickerGallery();
-        selectCatSticker(MEME_CAT_STICKERS[0].id);
-        updateCloudSyncBadge();
-
-        // Load from Published Google Sheet CSV if configured
-        if (GOOGLE_SHEET_CSV_URL && GOOGLE_SHEET_CSV_URL.trim() !== "") {
-          await loadNotesFromGoogleSheet(false);
-        }
-
-        if (notes.length === 0) {
-          notes.push({
-            id: "starter-note-1",
-            title: "Secret Diary #1",
-            text: "welcome to your secret diary! \u2728\nStep 1: Write your secret & pin it to the board.\nStep 2: Pick a funny meme cat below, finish its meme text & slap it onto your note!",
-            color: "pink",
-            deco: "washi-sparkle",
-            meme: {
-              catId: "princess-bow",
-              caption: "MAIN CHARACTER ENERGY"
-            },
-            x: 34,
-            y: 28,
-            zIndex: 2,
-            date: formatTimestamp()
-          });
-          saveData();
-        }
-
-        if (notes.length > 0 && !activeTargetNoteId) {
-          activeTargetNoteId = notes[notes.length - 1].id;
-        }
-        updateTargetNoteDisplay();
-        renderBoard();
-        updateSaveIndicators(false);
+    // =========================================================================
+    // PROJECT DATA (Edit links or add new cards here anytime)
+    // =========================================================================
+    const projects = [
+      {
+        id: 'y2k-note-app',
+        title: 'Y2K Note App (Data Project)',
+        category: 'Apps',
+        badge: 'Direct File',
+        description: 'My Y2K Note & Data project stored in the same folder level. Click the card or button to open data.html directly.',
+        tags: ['HTML', 'CSS', 'JavaScript', 'data.html'],
+        link: 'data.html',
+        linkLabel: 'Open data.html',
+        directOpen: true,
+        artwork: 'y2k'
+      },
+      {
+        id: 'expelexer',
+        title: 'Expelexer',
+        category: 'Games',
+        badge: 'Featured Game',
+        description: 'An interactive browser game built with custom logic and clean geometric visuals. Update the link placeholder with your hosted game URL.',
+        tags: ['Game Dev', 'JavaScript', 'Canvas'],
+        link: '#expelexer-link-placeholder',
+        linkLabel: 'Open Expelexer',
+        directOpen: false,
+        artwork: 'expelexer'
+      },
+      {
+        id: 'john-project',
+        title: 'The John Project',
+        category: 'Websites',
+        badge: 'Recent Build',
+        description: 'A clean, modern website project featuring structured layouts, crisp typography, and responsive design.',
+        tags: ['Web Design', 'HTML', 'CSS'],
+        link: '#john-project-placeholder',
+        linkLabel: 'View Website',
+        directOpen: false,
+        artwork: 'john'
+      },
+      {
+        id: 'daily-focus-app',
+        title: 'Daily Focus App',
+        category: 'Apps',
+        badge: 'Starter App',
+        description: 'A lightweight productivity and study focus app designed to keep daily tasks minimal and easy to track.',
+        tags: ['Apps', 'JavaScript', 'UI'],
+        link: '#daily-focus-placeholder',
+        linkLabel: 'View App',
+        directOpen: false,
+        artwork: 'focus'
       }
+    ];
 
-      function updateCloudSyncBadge(customText) {
-        if (!cloudSyncBadge) return;
-        const hasForm = GOOGLE_FORM_ACTION_URL && GOOGLE_FORM_ACTION_URL.trim() !== "";
-        const hasSheet = GOOGLE_SHEET_CSV_URL && GOOGLE_SHEET_CSV_URL.trim() !== "";
-
-        if (customText) {
-          cloudSyncBadge.textContent = customText;
-          return;
-        }
-
-        if (hasForm && hasSheet) {
-          cloudSyncBadge.textContent = "\u2601\uFE0F Google Sheet Connected";
-        } else if (hasForm || hasSheet) {
-          cloudSyncBadge.textContent = "\u2601\uFE0F Partial Sheet Setup (Check URLs)";
-        } else {
-          cloudSyncBadge.textContent = "\uD83D\uDCBE Local Backup Active (Paste Form/Sheet URLs in code for Cloud Sync)";
-        }
+    // =========================================================================
+    // CLEAN GEOMETRIC SVG ARTWORK (Strictly Red, Brown, Pink, Yellow, White)
+    // =========================================================================
+    function getArtworkSVG(type) {
+      if (type === 'y2k') {
+        return `
+          <svg viewBox="0 0 400 180" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="180" fill="#FDECEF"/>
+            <rect x="64" y="24" width="272" height="132" rx="18" fill="#FFFFFF" stroke="#4A3022" stroke-width="2.5"/>
+            <rect x="64" y="24" width="272" height="32" rx="16" fill="#F4C430" stroke="#4A3022" stroke-width="2.5"/>
+            <circle cx="88" cy="40" r="5" fill="#D63031"/>
+            <circle cx="104" cy="40" r="5" fill="#FFFFFF" stroke="#4A3022" stroke-width="1.5"/>
+            <circle cx="120" cy="40" r="5" fill="#4A3022"/>
+            <rect x="88" y="74" width="160" height="14" rx="7" fill="#D63031"/>
+            <rect x="88" y="100" width="224" height="10" rx="5" fill="#F8D7DA"/>
+            <rect x="88" y="120" width="180" height="10" rx="5" fill="#4A3022"/>
+          </svg>`;
       }
-
-      // POST a Note (and its attached Meme Cat Sticker) to Google Form -> Google Sheet
-      function postNoteToGoogleForm(note) {
-        if (!GOOGLE_FORM_ACTION_URL || GOOGLE_FORM_ACTION_URL.trim() === "") {
-          return;
-        }
-
-        try {
-          const params = new URLSearchParams();
-          params.append(FORM_FIELDS.noteId, note.id || "");
-          params.append(FORM_FIELDS.title, note.title || "Secret Note");
-          params.append(FORM_FIELDS.text, note.text || "");
-          params.append(FORM_FIELDS.color, note.color || "yellow");
-          params.append(FORM_FIELDS.deco, note.deco || "washi-sparkle");
-          params.append(FORM_FIELDS.memeCatId, note.meme && note.meme.catId ? note.meme.catId : "");
-          params.append(FORM_FIELDS.memeCaption, note.meme && note.meme.caption ? note.meme.caption : "");
-          params.append(FORM_FIELDS.posX, String(Math.round(note.x || 30)));
-          params.append(FORM_FIELDS.posY, String(Math.round(note.y || 30)));
-
-          updateCloudSyncBadge("\u2601\uFE0F Saving to Google Sheet...");
-
-          fetch(GOOGLE_FORM_ACTION_URL.trim(), {
-            method: "POST",
-            mode: "no-cors",
-            headers: {
-              "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: params.toString()
-          })
-            .then(() => {
-              updateCloudSyncBadge(`\u2601\uFE0F Saved to Google Sheet (${formatTimestamp()})`);
-            })
-            .catch(() => {
-              updateCloudSyncBadge("\u26A0\uFE0F Offline - Saved in Local Backup");
-            });
-        } catch (err) {
-          updateCloudSyncBadge("\u26A0\uFE0F Offline - Saved in Local Backup");
-        }
+      if (type === 'expelexer') {
+        return `
+          <svg viewBox="0 0 400 180" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="180" fill="#4A3022"/>
+            <circle cx="200" cy="90" r="62" fill="none" stroke="#F8D7DA" stroke-width="2" stroke-dasharray="6 6"/>
+            <circle cx="200" cy="90" r="40" fill="none" stroke="#F4C430" stroke-width="2.5"/>
+            <polygon points="200,58 228,108 172,108" fill="#D63031" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="272" cy="90" r="10" fill="#F4C430" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="132" cy="58" r="5" fill="#F8D7DA"/>
+            <circle cx="290" cy="46" r="4" fill="#F4C430"/>
+          </svg>`;
       }
-
-      // RFC-4180 Quote-Aware CSV Parser (Handles commas and newlines inside quotes safely)
-      function parseCSVRows(csvText) {
-        const rows = [];
-        let currentRow = [];
-        let currentField = "";
-        let insideQuotes = false;
-
-        for (let i = 0; i < csvText.length; i++) {
-          const char = csvText[i];
-          const nextChar = csvText[i + 1];
-
-          if (insideQuotes) {
-            if (char === '"' && nextChar === '"') {
-              currentField += '"';
-              i++; // Skip escaped quote
-            } else if (char === '"') {
-              insideQuotes = false;
-            } else {
-              currentField += char;
-            }
-          } else {
-            if (char === '"') {
-              insideQuotes = true;
-            } else if (char === ",") {
-              currentRow.push(currentField);
-              currentField = "";
-            } else if (char === "\r" && nextChar === "\n") {
-              currentRow.push(currentField);
-              rows.push(currentRow);
-              currentRow = [];
-              currentField = "";
-              i++;
-            } else if (char === "\n" || char === "\r") {
-              currentRow.push(currentField);
-              rows.push(currentRow);
-              currentRow = [];
-              currentField = "";
-            } else {
-              currentField += char;
-            }
-          }
-        }
-
-        if (currentField.length > 0 || currentRow.length > 0) {
-          currentRow.push(currentField);
-          rows.push(currentRow);
-        }
-
-        return rows;
+      if (type === 'john') {
+        return `
+          <svg viewBox="0 0 400 180" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="180" fill="#F8D7DA"/>
+            <rect x="52" y="24" width="296" height="132" rx="18" fill="#FFFFFF" stroke="#4A3022" stroke-width="2.5"/>
+            <rect x="74" y="46" width="84" height="88" rx="14" fill="#F4C430" stroke="#4A3022" stroke-width="2"/>
+            <text x="116" y="104" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="40" fill="#4A3022">J</text>
+            <rect x="176" y="54" width="144" height="16" rx="6" fill="#D63031"/>
+            <rect x="176" y="82" width="118" height="12" rx="6" fill="#4A3022"/>
+            <rect x="176" y="106" width="90" height="12" rx="6" fill="#F8D7DA"/>
+          </svg>`;
       }
-
-      // GET & Parse Notes from Published Google Sheet CSV
-      async function loadNotesFromGoogleSheet(showFeedbackToast) {
-        if (!GOOGLE_SHEET_CSV_URL || GOOGLE_SHEET_CSV_URL.trim() === "") {
-          if (showFeedbackToast) {
-            openInfoModal("Paste your Published Google Sheet CSV link into GOOGLE_SHEET_CSV_URL at the top of the code first! Until then, your notes are safely saved in Local Backup.");
-          }
-          return;
-        }
-
-        try {
-          updateCloudSyncBadge("\uD83D\uDD04 Syncing from Google Sheet...");
-          const cacheBusterUrl = GOOGLE_SHEET_CSV_URL.trim() + (GOOGLE_SHEET_CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now();
-          const response = await fetch(cacheBusterUrl);
-          if (!response.ok) throw new Error("Failed to fetch CSV");
-
-          const csvText = await response.text();
-          const rows = parseCSVRows(csvText);
-
-          // Skip row 0 (header row) and column 0 (Google's automatic Timestamp)
-          const mergedById = new Map();
-          notes.forEach(existing => {
-            mergedById.set(existing.id, existing);
-          });
-
-          for (let r = 1; r < rows.length; r++) {
-            const cols = rows[r];
-            if (!cols || cols.length < 4) continue;
-
-            // Column 0 is Timestamp; Columns 1..9 match our 9 Google Form questions
-            const timestamp = (cols[0] || "").trim();
-            const noteId = (cols[1] || "").trim() || ("sheet-note-" + r);
-            const title = (cols[2] || "").trim() || "Secret Note";
-            const text = (cols[3] || "").trim();
-            const rawColor = (cols[4] || "").trim().toLowerCase();
-            const deco = (cols[5] || "").trim() || "washi-sparkle";
-            const memeCatId = (cols[6] || "").trim();
-            const memeCaption = (cols[7] || "").trim();
-            const posX = parseInt(cols[8], 10);
-            const posY = parseInt(cols[9], 10);
-
-            if (!text && !title) continue;
-
-            const validColor = ["white", "yellow", "pink"].includes(rawColor) ? rawColor : "yellow";
-            const existingNote = mergedById.get(noteId);
-            topZIndex += 1;
-
-            mergedById.set(noteId, {
-              id: noteId,
-              title: title,
-              text: text,
-              color: validColor,
-              deco: deco,
-              meme: memeCatId ? {
-                catId: memeCatId,
-                caption: memeCaption || getCatById(memeCatId).defaultCaption
-              } : null,
-              x: !isNaN(posX) ? posX : (existingNote ? existingNote.x : 30 + ((r % 6) * 32)),
-              y: !isNaN(posY) ? posY : (existingNote ? existingNote.y : 30 + ((r % 6) * 28)),
-              zIndex: topZIndex,
-              date: timestamp ? timestamp.split(" ").slice(-1)[0] : formatTimestamp()
-            });
-          }
-
-          notes = Array.from(mergedById.values());
-          if (notes.length > 0) {
-            activeTargetNoteId = notes[notes.length - 1].id;
-          }
-          saveData(true);
-          renderBoard();
-          updateCloudSyncBadge(`\u2601\uFE0F Google Sheet Connected (${notes.length} notes)`);
-
-          if (showFeedbackToast) {
-            catLiveMessage.textContent = `Synced ${notes.length} secret notes from Google Sheet! \u2601\uFE0F\uD83D\uDC31`;
-          }
-        } catch (err) {
-          updateCloudSyncBadge("\u26A0\uFE0F Sheet Fetch Failed - Using Local Backup");
-          if (showFeedbackToast) {
-            catLiveMessage.textContent = "Couldn't reach Google Sheet right now — showing your Local Backup notes! \uD83D\uDCBE";
-          }
-        }
-      }
-
-      syncSheetBtn.addEventListener("click", () => {
-        loadNotesFromGoogleSheet(true);
-      });
-
-      // ========================================================================
-      // USER AUTHENTICATION HELPERS (SEPARATE localStorage KEY PER USER)
-      // ========================================================================
-      function getUserDataKey(username) {
-        if (!username) return "y2k_board_data_guest";
-        return `y2k_board_data_${String(username).trim().toLowerCase()}`;
-      }
-
-      function getStoredUsers() {
-        try {
-          const raw = localStorage.getItem(USERS_STORAGE_KEY);
-          const parsed = raw ? JSON.parse(raw) : [];
-          return Array.isArray(parsed) ? parsed : [];
-        } catch (err) {
-          return [];
-        }
-      }
-
-      function saveStoredUsers(users) {
-        try {
-          localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
-        } catch (err) {
-          // ignore storage quota errors
-        }
-      }
-
-      function getStoredCurrentUser() {
-        try {
-          const name = localStorage.getItem(CURRENT_USER_KEY);
-          return name && name.trim() ? name.trim() : null;
-        } catch (err) {
-          return null;
-        }
-      }
-
-      function updateAuthUI() {
-        if (currentUser) {
-          authUserPill.textContent = `\uD83D\uDC31 Logged in as: @${currentUser}`;
-          headerWelcomeText.textContent = `welcome to your secret diary, @${currentUser}!`;
-          openSignUpBtn.style.display = "none";
-          openLogInBtn.style.display = "none";
-          logOutBtn.style.display = "inline-flex";
-        } else {
-          authUserPill.textContent = "\uD83D\uDD12 Guest Diary";
-          headerWelcomeText.textContent = "welcome to your secret diary";
-          openSignUpBtn.style.display = "inline-flex";
-          openLogInBtn.style.display = "inline-flex";
-          logOutBtn.style.display = "none";
-        }
-      }
-
-      function openAuthModal(mode) {
-        authMode = mode;
-        authErrorMsg.textContent = "";
-        authErrorMsg.classList.remove("show");
-        authUsernameInput.value = "";
-        authPinInput.value = "";
-        authPinInput.type = "password";
-        togglePinVisBtn.textContent = "Show";
-
-        if (mode === "signup") {
-          authModalTitle.textContent = "\u2728 Sign Up — New Secret Diary";
-          authModalSubtitle.textContent = "Pick a username & a made-up 4-digit PIN (saved locally for your diary only).";
-          authSubmitBtn.textContent = "Create Diary!";
-        } else {
-          authModalTitle.textContent = "\uD83D\uDD11 Log In to Your Diary";
-          authModalSubtitle.textContent = "Enter your username & made-up 4-digit PIN to unlock your board.";
-          authSubmitBtn.textContent = "Unlock Diary!";
-        }
-
-        authModalOverlay.classList.add("open");
-        setTimeout(() => authUsernameInput.focus(), 50);
-      }
-
-      function showAuthError(msg) {
-        authErrorMsg.textContent = msg;
-        authErrorMsg.classList.add("show");
-      }
-
-      function switchActiveUser(username) {
-        currentUser = username ? username.trim() : null;
-        if (currentUser) {
-          localStorage.setItem(CURRENT_USER_KEY, currentUser);
-        } else {
-          localStorage.removeItem(CURRENT_USER_KEY);
-        }
-
-        updateAuthUI();
-        notes = [];
-        boardStickers = [];
-        activeTargetNoteId = null;
-        loadData();
-
-        if (notes.length === 0) {
-          const welcomeName = currentUser ? `, @${currentUser}` : "";
-          notes.push({
-            id: "starter-note-" + Date.now(),
-            title: "Secret Diary #1",
-            text: `welcome to your secret diary${welcomeName}! \u2728\nStep 1: Write your secret & pin it to the board.\nStep 2: Pick a funny meme cat below, finish its meme text & slap it onto your note!`,
-            color: "pink",
-            deco: "washi-sparkle",
-            meme: {
-              catId: "princess-bow",
-              caption: "MAIN CHARACTER ENERGY"
-            },
-            x: 34,
-            y: 28,
-            zIndex: 2,
-            date: formatTimestamp()
-          });
-          saveData(false);
-        } else {
-          activeTargetNoteId = notes[notes.length - 1].id;
-        }
-
-        updateTargetNoteDisplay();
-        renderBoard();
-        updateSaveIndicators(true);
-      }
-
-      openSignUpBtn.addEventListener("click", () => openAuthModal("signup"));
-      openLogInBtn.addEventListener("click", () => openAuthModal("login"));
-      authCancelBtn.addEventListener("click", () => authModalOverlay.classList.remove("open"));
-
-      togglePinVisBtn.addEventListener("click", () => {
-        const isHidden = authPinInput.type === "password";
-        authPinInput.type = isHidden ? "text" : "password";
-        togglePinVisBtn.textContent = isHidden ? "Hide" : "Show";
-      });
-
-      authPinInput.addEventListener("input", () => {
-        authPinInput.value = authPinInput.value.replace(/[^0-9]/g, "").slice(0, 4);
-      });
-
-      authSubmitBtn.addEventListener("click", () => {
-        const rawUsername = authUsernameInput.value.trim();
-        const pin = authPinInput.value.trim();
-
-        if (!rawUsername || !/^[a-zA-Z0-9_]{2,20}$/.test(rawUsername)) {
-          showAuthError("Username must be 2–20 characters (letters, numbers, or _).");
-          return;
-        }
-        if (!/^\d{4}$/.test(pin)) {
-          showAuthError("PIN must be exactly 4 digits (0-9).");
-          return;
-        }
-
-        const users = getStoredUsers();
-        const lowerName = rawUsername.toLowerCase();
-        const existingUser = users.find(u => u.username.toLowerCase() === lowerName);
-
-        if (authMode === "signup") {
-          if (existingUser) {
-            showAuthError("Username already exists! Try Log In.");
-            return;
-          }
-          users.push({ username: rawUsername, pin: pin });
-          saveStoredUsers(users);
-          authModalOverlay.classList.remove("open");
-          switchActiveUser(rawUsername);
-          catLiveMessage.textContent = `Welcome @${rawUsername}! Your separate secret diary is ready! \uD83C\uDF89\uD83D\uDC31`;
-        } else {
-          if (!existingUser || existingUser.pin !== pin) {
-            showAuthError("Wrong username or 4-digit PIN!");
-            return;
-          }
-          authModalOverlay.classList.remove("open");
-          switchActiveUser(existingUser.username);
-          catLiveMessage.textContent = `Welcome back, @${existingUser.username}! Your secret notes are unlocked! \uD83D\uDD13\u2728`;
-        }
-      });
-
-      logOutBtn.addEventListener("click", () => {
-        const oldName = currentUser;
-        switchActiveUser(null);
-        catLiveMessage.textContent = `Logged out of @${oldName}. Switched back to Guest Diary! \uD83D\uDC4B\uD83D\uDC31`;
-      });
-
-      // Load & Save Notes + Board Stickers in Separate localStorage Key Per User
-      function loadData() {
-        try {
-          const userKey = getUserDataKey(currentUser);
-          const rawUserData = localStorage.getItem(userKey);
-
-          if (rawUserData) {
-            const parsed = JSON.parse(rawUserData);
-            notes = Array.isArray(parsed.notes) ? parsed.notes : [];
-            boardStickers = Array.isArray(parsed.boardStickers) ? parsed.boardStickers : [];
-          } else if (!currentUser) {
-            // One-time fallback to legacy guest keys if they exist
-            const rawNotes = localStorage.getItem(LEGACY_STORAGE_KEY);
-            const rawStickers = localStorage.getItem(LEGACY_STICKERS_KEY);
-            notes = rawNotes ? (JSON.parse(rawNotes) || []) : [];
-            boardStickers = rawStickers ? (JSON.parse(rawStickers) || []) : [];
-          } else {
-            notes = [];
-            boardStickers = [];
-          }
-
-          notes.forEach(n => {
-            if (n.zIndex && n.zIndex > topZIndex) topZIndex = n.zIndex;
-          });
-          boardStickers.forEach(s => {
-            if (s.zIndex && s.zIndex > topZIndex) topZIndex = s.zIndex;
-          });
-        } catch (err) {
-          notes = [];
-          boardStickers = [];
-        }
-      }
-
-      function updateSaveIndicators(shouldFlash) {
-        const timeStr = formatTimestamp();
-        const who = currentUser ? `@${currentUser}` : "Guest";
-        const label = `\uD83D\uDCBE Auto-Saved (${who}) at ${timeStr}`;
-        if (writerSaveBadge) writerSaveBadge.textContent = label;
-        if (boardSaveBadge) boardSaveBadge.textContent = label;
-
-        if (shouldFlash) {
-          [writerSaveBadge, boardSaveBadge].forEach(badge => {
-            if (!badge) return;
-            badge.classList.remove("flash-saved");
-            void badge.offsetWidth;
-            badge.classList.add("flash-saved");
-            setTimeout(() => badge.classList.remove("flash-saved"), 950);
-          });
-        }
-      }
-
-      function saveData(flash = true) {
-        try {
-          const userKey = getUserDataKey(currentUser);
-          localStorage.setItem(userKey, JSON.stringify({
-            notes: notes,
-            boardStickers: boardStickers
-          }));
-          updateSaveIndicators(flash);
-          return true;
-        } catch (err) {
-          if (boardSaveBadge) boardSaveBadge.textContent = "\u26A0\uFE0F Save Storage Full";
-          return false;
-        }
-      }
-
-      function handleManualSave() {
-        const ok = saveData(true);
-        if (notes.length > 0) {
-          const target = notes.find(n => n.id === activeTargetNoteId) || notes[notes.length - 1];
-          postNoteToGoogleForm(target);
-        }
-        if (ok) {
-          const timeStr = formatTimestamp();
-          catLiveMessage.textContent = `Board & meme stickers safely saved at ${timeStr}! \uD83D\uDCBE\u2728`;
-          typingCatBox.classList.remove("bouncing");
-          void typingCatBox.offsetWidth;
-          typingCatBox.classList.add("bouncing");
-        }
-      }
-
-      writerSaveNowBtn.addEventListener("click", handleManualSave);
-      toolbarSaveNowBtn.addEventListener("click", handleManualSave);
-
-      // Export Secret Diary (.json) Backup File
-      exportDiaryBtn.addEventListener("click", () => {
-        saveData(true);
-        const backupPayload = {
-          app: "y2k board writer",
-          exportedAt: new Date().toISOString(),
-          notes: notes,
-          boardStickers: boardStickers
-        };
-        const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        const dateStamp = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = `y2k-secret-diary-${dateStamp}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        catLiveMessage.textContent = "Exported your Secret Diary (.json) backup file! \uD83D\uDCE5\uD83D\uDC96";
-      });
-
-      // Import / Restore Secret Diary (.json) Backup File
-      importDiaryBtn.addEventListener("click", () => {
-        importFileInput.value = "";
-        importFileInput.click();
-      });
-
-      importFileInput.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          try {
-            const parsed = JSON.parse(event.target.result);
-            const importedNotes = Array.isArray(parsed) ? parsed : parsed.notes;
-            const importedStickers = Array.isArray(parsed.boardStickers) ? parsed.boardStickers : [];
-
-            if (!Array.isArray(importedNotes)) {
-              throw new Error("Invalid diary backup format");
-            }
-
-            notes = importedNotes.map((n, i) => ({
-              id: n.id || ("restored-note-" + Date.now() + "-" + i),
-              title: String(n.title || "Secret Note"),
-              text: String(n.text || ""),
-              color: ["white", "yellow", "pink"].includes(n.color) ? n.color : "yellow",
-              meme: n.meme && n.meme.catId ? {
-                catId: String(n.meme.catId),
-                caption: String(n.meme.caption || "")
-              } : null,
-              x: typeof n.x === "number" ? n.x : 30 + (i * 25),
-              y: typeof n.y === "number" ? n.y : 30 + (i * 25),
-              zIndex: typeof n.zIndex === "number" ? n.zIndex : i + 1,
-              date: String(n.date || formatTimestamp())
-            }));
-
-            boardStickers = importedStickers.map((s, i) => ({
-              id: s.id || ("restored-sticker-" + Date.now() + "-" + i),
-              catId: String(s.catId || MEME_CAT_STICKERS[0].id),
-              caption: String(s.caption || ""),
-              x: typeof s.x === "number" ? s.x : 60 + (i * 20),
-              y: typeof s.y === "number" ? s.y : 60 + (i * 20),
-              zIndex: typeof s.zIndex === "number" ? s.zIndex : i + 2
-            }));
-
-            notes.forEach(n => { if (n.zIndex > topZIndex) topZIndex = n.zIndex; });
-            boardStickers.forEach(s => { if (s.zIndex > topZIndex) topZIndex = s.zIndex; });
-
-            activeTargetNoteId = notes.length > 0 ? notes[notes.length - 1].id : null;
-            saveData(true);
-            renderBoard();
-            catLiveMessage.textContent = `Restored ${notes.length} secret notes & ${boardStickers.length} cat stickers! \uD83C\uDF89\uD83D\uDC31`;
-          } catch (err) {
-            openInfoModal("Oops! That file is not a valid y2k board writer (.json) diary backup.");
-          }
-        };
-        reader.readAsText(file);
-      });
-
-      function formatTimestamp() {
-        const now = new Date();
-        return now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      }
-
-      function getCatById(id) {
-        return MEME_CAT_STICKERS.find(c => c.id === id) || MEME_CAT_STICKERS[0];
-      }
-
-      // Render the 12 Meme Cat Stickers in the Left Studio Grid
-      function renderStickerGallery() {
-        stickerGalleryGrid.innerHTML = "";
-        MEME_CAT_STICKERS.forEach(cat => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "cat-sticker-thumb";
-          btn.dataset.catId = cat.id;
-          btn.title = cat.name;
-          btn.innerHTML = `
-            <div class="die-cut-sticker" style="transform: scale(0.72); height: 42px;">${cat.svg}</div>
-            <span>${escapeHtml(cat.name)}</span>
-          `;
-          btn.addEventListener("click", () => selectCatSticker(cat.id));
-          stickerGalleryGrid.appendChild(btn);
-        });
-      }
-
-      function selectCatSticker(catId) {
-        selectedCatId = catId;
-        const cat = getCatById(catId);
-
-        document.querySelectorAll(".cat-sticker-thumb").forEach(el => {
-          el.classList.toggle("selected", el.dataset.catId === catId);
-        });
-
-        selectedCatNameTag.textContent = cat.name;
-        studioCatPreview.innerHTML = cat.svg;
-        customMemeCaptionInput.value = cat.defaultCaption;
-        memePresetSelect.value = "CUSTOM";
-      }
-
-      function getCurrentFinishedMeme() {
-        const cat = getCatById(selectedCatId);
-        const caption = customMemeCaptionInput.value.trim() || cat.defaultCaption;
-        return {
-          catId: cat.id,
-          caption: caption
-        };
-      }
-
-      function updateTargetNoteDisplay() {
-        const target = notes.find(n => n.id === activeTargetNoteId) || notes[notes.length - 1];
-        if (target) {
-          activeTargetNoteId = target.id;
-          targetNoteLabel.textContent = `\uD83D\uDCCC Target Note: "${target.title}"`;
-          putInNoteBtn.disabled = false;
-        } else {
-          activeTargetNoteId = null;
-          targetNoteLabel.textContent = `\uD83D\uDCCC Write & pin a note in Step 1 first!`;
-        }
-      }
-
-      // Update caption live as user finishes typing or picks a preset caption
-      memePresetSelect.addEventListener("change", () => {
-        if (memePresetSelect.value !== "CUSTOM") {
-          customMemeCaptionInput.value = memePresetSelect.value;
-        }
-      });
-
-      customMemeCaptionInput.addEventListener("input", () => {
-        memePresetSelect.value = "CUSTOM";
-      });
-
-      // Step 2 Action: Put the finished funny meme cat sticker onto the written note!
-      putInNoteBtn.addEventListener("click", () => {
-        if (notes.length === 0) {
-          catLiveMessage.textContent = "Step 1 first! Write your secret and pin a note to the board! \u270D\uFE0F";
-          noteTextInput.focus();
-          return;
-        }
-
-        const targetNote = notes.find(n => n.id === activeTargetNoteId) || notes[notes.length - 1];
-        const finishedMeme = getCurrentFinishedMeme();
-        targetNote.meme = finishedMeme;
-        topZIndex += 1;
-        targetNote.zIndex = topZIndex;
-
-        memeStudioBox.classList.remove("step2-ready");
-        putInNoteBtn.classList.add("active-attached");
-        setTimeout(() => putInNoteBtn.classList.remove("active-attached"), 900);
-
-        saveData();
-        postNoteToGoogleForm(targetNote);
-        renderBoard();
-
-        const cat = getCatById(finishedMeme.catId);
-        catLiveMessage.textContent = `Slapped "${cat.name}" onto "${targetNote.title}"! \uD83D\uDC31\u2728`;
-        showRandomMemeCat(finishedMeme);
-      });
-
-      // Stick a Standalone Funny Meme Cat Vinyl Sticker Directly onto the Pinboard
-      stickOnBoardBtn.addEventListener("click", () => {
-        const finished = getCurrentFinishedMeme();
-        topZIndex += 1;
-        const boardWidth = Math.max(pinboardSurface.clientWidth - 150, 40);
-        const boardHeight = Math.max(pinboardSurface.clientHeight - 150, 40);
-
-        boardStickers.push({
-          id: "sticker-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
-          catId: finished.catId,
-          caption: finished.caption,
-          x: 40 + Math.floor(Math.random() * Math.max(boardWidth - 60, 40)),
-          y: 40 + Math.floor(Math.random() * Math.max(boardHeight - 60, 40)),
-          zIndex: topZIndex
-        });
-
-        saveData();
-        renderBoard();
-        catLiveMessage.textContent = "Stuck a vinyl meme cat sticker onto your board! Drag it anywhere! \uD83D\uDC3E";
-      });
-
-      // Color Picker Selection
-      colorPickerRow.addEventListener("click", (e) => {
-        const btn = e.target.closest(".color-choice");
-        if (!btn) return;
-        document.querySelectorAll(".color-choice").forEach(el => el.classList.remove("active"));
-        btn.classList.add("active");
-        selectedColor = btn.dataset.color;
-      });
-
-      // Live Cat Reaction While Student Types
-      noteTextInput.addEventListener("input", () => {
-        const len = noteTextInput.value.length;
-        charCounter.textContent = `${len}/240`;
-
-        if (len > 0 && len % 14 === 1) {
-          const msg = TYPING_REACTIONS[Math.floor(Math.random() * TYPING_REACTIONS.length)];
-          catLiveMessage.textContent = msg;
-          typingCatBox.classList.remove("bouncing");
-          void typingCatBox.offsetWidth;
-          typingCatBox.classList.add("bouncing");
-        }
-      });
-
-      // Add New Note to Board
-      addNoteBtn.addEventListener("click", handleAddNote);
-
-      noteTextInput.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-          handleAddNote();
-        }
-      });
-
-      function handleAddNote() {
-        const text = noteTextInput.value.trim();
-        const title = noteTitleInput.value.trim() || "Secret Note";
-
-        if (!text) {
-          catLiveMessage.textContent = "Step 1: Write your secret in the box first before pinning! \uD83D\uDC3E";
-          typingCatBox.classList.remove("bouncing");
-          void typingCatBox.offsetWidth;
-          typingCatBox.classList.add("bouncing");
-          noteTextInput.focus();
-          return;
-        }
-
-        const boardWidth = Math.max(pinboardSurface.clientWidth - 265, 40);
-        const boardHeight = Math.max(pinboardSurface.clientHeight - 260, 40);
-        const offsetIndex = notes.length % 8;
-        const posX = Math.min(28 + (offsetIndex * 34) + Math.floor(Math.random() * 25), boardWidth);
-        const posY = Math.min(28 + (offsetIndex * 28) + Math.floor(Math.random() * 25), boardHeight);
-
-        topZIndex += 1;
-
-        const newNote = {
-          id: "note-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-          title: title,
-          text: text,
-          color: selectedColor,
-          deco: "washi-sparkle",
-          meme: null, // Step 2: User adds the funny meme cat sticker AFTER writing & pinning!
-          x: posX,
-          y: posY,
-          zIndex: topZIndex,
-          date: formatTimestamp()
-        };
-
-        notes.push(newNote);
-        activeTargetNoteId = newNote.id;
-        saveData();
-        postNoteToGoogleForm(newNote);
-        updateTargetNoteDisplay();
-        renderBoard();
-
-        // Reset text inputs for the next secret
-        noteTextInput.value = "";
-        noteTitleInput.value = "";
-        charCounter.textContent = "0/240";
-
-        // Highlight Step 2 (Funny Meme Cat Sticker Maker) right after writing & pinning!
-        memeStudioBox.classList.remove("step2-ready");
-        void memeStudioBox.offsetWidth;
-        memeStudioBox.classList.add("step2-ready");
-        memeStudioBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-        catLiveMessage.textContent = `Pinned "${newNote.title}"! Now Step 2: finish a funny meme cat sticker below & put it on your note! \uD83D\uDC31\u2B07\uFE0F`;
-
-        // Trigger the Cute Funny Meme Cat Popup every time a note is written on the board!
-        showRandomMemeCat();
-      }
-
-      // Render All Sticky Notes & Floating Vinyl Stickers on the Pinboard
-      function renderBoard() {
-        const existingItems = pinboardSurface.querySelectorAll(".sticky-note, .board-floating-sticker");
-        existingItems.forEach(el => el.remove());
-
-        updateTargetNoteDisplay();
-
-        const totalCount = notes.length;
-        noteCountPill.textContent = `${totalCount} ${totalCount === 1 ? "note" : "notes"}`;
-        emptyBoardHint.style.display = (notes.length === 0 && boardStickers.length === 0) ? "block" : "none";
-
-        // 1. Render Sticky Notes
-        notes.forEach((note, idx) => {
-          const isTarget = note.id === activeTargetNoteId;
-          const noteEl = document.createElement("article");
-          noteEl.className = `sticky-note note-${note.color}${isTarget ? " active-target-note" : ""}`;
-          noteEl.style.left = `${note.x}px`;
-          noteEl.style.top = `${note.y}px`;
-          noteEl.style.zIndex = note.zIndex || 1;
-          const tilt = ((idx % 3) - 1) * 1.4;
-          noteEl.style.transform = `rotate(${tilt}deg)`;
-
-          let memeHtml = "";
-          if (note.meme && note.meme.catId) {
-            const cat = getCatById(note.meme.catId);
-            memeHtml = `
-              <div class="note-meme-sticker-box">
-                <div class="die-cut-sticker">${cat.svg}</div>
-                <div class="note-meme-sticker-caption">${escapeHtml(note.meme.caption || cat.defaultCaption)}</div>
-              </div>
-            `;
-          }
-
-          const actionBtnLabel = note.meme ? "&#128260; Change Meme Cat" : "+ &#128049; Add Meme Cat";
-
-          noteEl.innerHTML = `
-            <div class="washi-tape"></div>
+      return `
+        <svg viewBox="0 0 400 180" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="180" fill="#F4C430"/>
+          <rect x="110" y="22" width="180" height="136" rx="20" fill="#FFFFFF" stroke="#4A3022" stroke-width="2.5"/>
+          <circle cx="200" cy="82" r="36" fill="#FDECEF" stroke="#4A3022" stroke-width="2.5"/>
+          <path d="M200 46 A36 36 0 1 1 168 99" fill="none" stroke="#D63031" stroke-width="6" stroke-linecap="round"/>
+          <rect x="152" y="130" width="96" height="12" rx="6" fill="#4A3022"/>
+        </svg>`;
+    }
+
+    // =========================================================================
+    // STATE & DOM ELEMENTS
+    // =========================================================================
+    let currentFilter = 'All';
+
+    const projectsGrid = document.getElementById('projectsGrid');
+    const projectCount = document.getElementById('projectCount');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const navFilterButtons = document.querySelectorAll('.nav-filter-btn');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    const projectModal = document.getElementById('projectModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalCloseFooterBtn = document.getElementById('modalCloseFooterBtn');
+
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toastMessage');
+    const clipboardHelper = document.getElementById('clipboardHelper');
+
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // =========================================================================
+    // RENDER PROJECT CARDS
+    // =========================================================================
+    function renderProjects() {
+      const filtered = currentFilter === 'All'
+        ? projects
+        : projects.filter(p => p.category === currentFilter);
+
+      projectCount.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'project' : 'projects'}${currentFilter !== 'All' ? ' in ' + currentFilter : ''}`;
+
+      projectsGrid.innerHTML = filtered.map(project => {
+        const badgeClass = project.badge === 'Featured Game' || project.badge === 'Direct File'
+          ? 'bg-brand-red text-brand-white'
+          : 'bg-brand-yellow text-brand-brown';
+
+        return `
+          <article
+            class="project-card group bg-brand-white border-2 border-brand-brown rounded-3xl overflow-hidden flex flex-col justify-between cursor-pointer"
+            data-project-id="${project.id}"
+            tabindex="0"
+            role="button"
+            aria-label="Open ${project.title}"
+          >
             <div>
-              <div class="note-header">
-                <span class="note-subject" title="${escapeHtml(note.title)}">${escapeHtml(note.title)}</span>
-                <button type="button" class="note-delete-btn" title="Delete note" aria-label="Delete note">x</button>
+              <!-- Geometric SVG Artwork -->
+              <div class="h-44 w-full border-b border-brand-pink overflow-hidden relative">
+                ${getArtworkSVG(project.artwork)}
+                <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-brand-white text-brand-brown border border-brand-brown/25 text-xs font-bold shadow-xs">
+                  ${project.category}
+                </span>
               </div>
-              <div class="note-body" contenteditable="true" spellcheck="false" title="Click to edit note text (auto-saves)">${escapeHtml(note.text)}</div>
-              ${memeHtml}
-            </div>
-            <div class="note-footer">
-              <span>&#128338; ${escapeHtml(note.date || "today")}</span>
-              <div class="note-actions-inline">
-                <button type="button" class="note-mini-tool stamp-current-btn" title="Put finished meme cat sticker in this note">${actionBtnLabel}</button>
+
+              <!-- Card Content -->
+              <div class="p-6">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-3 py-1 rounded-full text-xs font-bold ${badgeClass}">
+                    ${project.badge}
+                  </span>
+                  <a
+                    href="${project.link}"
+                    class="direct-link-btn inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand-pinkSoft hover:bg-brand-yellow text-brand-brown border border-brand-pink text-xs font-bold transition-colors"
+                  >
+                    <span>${project.linkLabel}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+
+                <h3 class="text-xl font-extrabold text-brand-brown group-hover:text-brand-red transition-colors mb-2">
+                  ${project.title}
+                </h3>
+
+                <p class="text-sm text-brand-brown/80 leading-relaxed">
+                  ${project.description}
+                </p>
               </div>
             </div>
-          `;
 
-          // Auto-save inline edits to sticky note text
-          const bodyEl = noteEl.querySelector(".note-body");
-          bodyEl.addEventListener("input", () => {
-            note.text = bodyEl.innerText;
-            saveData(true);
-          });
-          bodyEl.addEventListener("blur", () => {
-            postNoteToGoogleForm(note);
-          });
+            <!-- Card Footer Tags -->
+            <div class="px-6 pb-6 pt-3 border-t border-brand-pink flex flex-wrap gap-2">
+              ${project.tags.map(tag => `
+                <span class="px-2.5 py-1 rounded-lg bg-brand-pinkSoft text-brand-brown text-xs font-semibold">
+                  ${tag}
+                </span>
+              `).join('')}
+            </div>
+          </article>
+        `;
+      }).join('');
 
-          noteEl.addEventListener("mousedown", () => {
-            activeTargetNoteId = note.id;
-            updateTargetNoteDisplay();
-            document.querySelectorAll(".sticky-note").forEach(el => el.classList.remove("active-target-note"));
-            noteEl.classList.add("active-target-note");
-            bringToFront(note, noteEl);
-          });
-          noteEl.addEventListener("touchstart", () => {
-            activeTargetNoteId = note.id;
-            updateTargetNoteDisplay();
-            bringToFront(note, noteEl);
-          }, { passive: true });
+      // Attach click handlers
+      document.querySelectorAll('.project-card').forEach(card => {
+        const id = card.getAttribute('data-project-id');
+        const project = projects.find(p => p.id === id);
+        if (!project) return;
 
-          // Stamp/replace meme cat sticker directly onto this written note
-          const stampBtn = noteEl.querySelector(".stamp-current-btn");
-          stampBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            activeTargetNoteId = note.id;
-            note.meme = getCurrentFinishedMeme();
-            memeStudioBox.classList.remove("step2-ready");
-            saveData();
-            postNoteToGoogleForm(note);
-            renderBoard();
-            showRandomMemeCat(note.meme);
-          });
-
-          // Delete note
-          const delBtn = noteEl.querySelector(".note-delete-btn");
-          delBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            notes = notes.filter(n => n.id !== note.id);
-            if (activeTargetNoteId === note.id) {
-              activeTargetNoteId = notes.length > 0 ? notes[notes.length - 1].id : null;
+        const handleOpen = (e) => {
+          // Let direct link button handle its own navigation
+          if (e.target.closest('.direct-link-btn')) {
+            if (!project.directOpen && project.link.startsWith('#')) {
+              e.preventDefault();
+              openModal(project);
             }
-            saveData();
-            renderBoard();
-          });
-
-          makeElementDraggable(noteEl, note, ".note-delete-btn, .stamp-current-btn, .note-body");
-          pinboardSurface.appendChild(noteEl);
-        });
-
-        // 2. Render Floating Vinyl Meme Cat Stickers
-        boardStickers.forEach((st, idx) => {
-          const cat = getCatById(st.catId);
-          const stEl = document.createElement("div");
-          stEl.className = "board-floating-sticker";
-          stEl.style.left = `${st.x}px`;
-          stEl.style.top = `${st.y}px`;
-          stEl.style.zIndex = st.zIndex || 5;
-          const tilt = ((idx % 3) - 1) * 3;
-          stEl.style.transform = `rotate(${tilt}deg)`;
-
-          stEl.innerHTML = `
-            <button type="button" class="floating-sticker-del" title="Remove sticker" aria-label="Remove sticker">x</button>
-            <div class="die-cut-sticker">${cat.svg}</div>
-            <div class="note-meme-sticker-caption">${escapeHtml(st.caption || cat.defaultCaption)}</div>
-          `;
-
-          stEl.addEventListener("mousedown", () => bringToFront(st, stEl));
-          stEl.addEventListener("touchstart", () => bringToFront(st, stEl), { passive: true });
-
-          const delStBtn = stEl.querySelector(".floating-sticker-del");
-          delStBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            boardStickers = boardStickers.filter(s => s.id !== st.id);
-            saveData();
-            renderBoard();
-          });
-
-          makeElementDraggable(stEl, st, ".floating-sticker-del");
-          pinboardSurface.appendChild(stEl);
-        });
-      }
-
-      function bringToFront(itemData, el) {
-        topZIndex += 1;
-        itemData.zIndex = topZIndex;
-        el.style.zIndex = topZIndex;
-        saveData();
-      }
-
-      // Universal Drag and Drop Implementation (Mouse + Touch)
-      function makeElementDraggable(el, itemData, ignoreSelector) {
-        let isDragging = false;
-        let startX = 0;
-        let startY = 0;
-        let initialLeft = 0;
-        let initialTop = 0;
-
-        function onPointerDown(clientX, clientY, target) {
-          if (ignoreSelector && target.closest(ignoreSelector)) return;
-          isDragging = true;
-          startX = clientX;
-          startY = clientY;
-          initialLeft = itemData.x;
-          initialTop = itemData.y;
-          el.style.transform = "scale(1.04) rotate(0deg)";
-        }
-
-        function onPointerMove(clientX, clientY) {
-          if (!isDragging) return;
-          const dx = clientX - startX;
-          const dy = clientY - startY;
-
-          const maxLeft = Math.max(pinboardSurface.clientWidth - el.offsetWidth - 10, 10);
-          const maxTop = Math.max(pinboardSurface.clientHeight - el.offsetHeight - 10, 10);
-
-          const nextX = Math.max(8, Math.min(initialLeft + dx, maxLeft));
-          const nextY = Math.max(8, Math.min(initialTop + dy, maxTop));
-
-          itemData.x = nextX;
-          itemData.y = nextY;
-          el.style.left = `${nextX}px`;
-          el.style.top = `${nextY}px`;
-        }
-
-        function onPointerUp() {
-          if (!isDragging) return;
-          isDragging = false;
-          el.style.transform = "rotate(0deg)";
-          saveData();
-          if (itemData && itemData.title !== undefined) {
-            postNoteToGoogleForm(itemData);
+            return;
           }
-        }
 
-        el.addEventListener("mousedown", (e) => {
-          onPointerDown(e.clientX, e.clientY, e.target);
-        });
-        window.addEventListener("mousemove", (e) => {
-          onPointerMove(e.clientX, e.clientY);
-        });
-        window.addEventListener("mouseup", onPointerUp);
-
-        el.addEventListener("touchstart", (e) => {
-          if (window.innerWidth <= 600 && el.classList.contains("sticky-note")) return;
-          const touch = e.touches[0];
-          onPointerDown(touch.clientX, touch.clientY, e.target);
-        }, { passive: true });
-
-        window.addEventListener("touchmove", (e) => {
-          if (!isDragging) return;
-          const touch = e.touches[0];
-          onPointerMove(touch.clientX, touch.clientY);
-        }, { passive: true });
-
-        window.addEventListener("touchend", onPointerUp);
-      }
-
-      // Show Cute Funny Meme Cat Popup
-      function showRandomMemeCat(specificMeme) {
-        let cat;
-        let caption;
-
-        if (specificMeme && specificMeme.catId) {
-          cat = getCatById(specificMeme.catId);
-          caption = specificMeme.caption || cat.defaultCaption;
-        } else {
-          let idx = Math.floor(Math.random() * MEME_CAT_STICKERS.length);
-          if (idx === lastMemeIndex && MEME_CAT_STICKERS.length > 1) {
-            idx = (idx + 1) % MEME_CAT_STICKERS.length;
+          // For the Data Project / Y2K Note App card, clicking the card opens data.html directly
+          if (project.directOpen) {
+            window.location.href = project.link;
+            return;
           }
-          lastMemeIndex = idx;
-          cat = MEME_CAT_STICKERS[idx];
-          caption = cat.defaultCaption;
-        }
 
-        memeTopText.textContent = cat.name.toUpperCase();
-        memeSvgStage.innerHTML = `<div class="die-cut-sticker" style="transform: scale(1.3);">${cat.svg}</div>`;
-        memeBottomText.textContent = caption;
-
-        memeCatToast.classList.remove("show");
-        void memeCatToast.offsetWidth;
-        memeCatToast.classList.add("show");
-
-        if (memeTimeout) clearTimeout(memeTimeout);
-        memeTimeout = setTimeout(() => {
-          memeCatToast.classList.remove("show");
-        }, 5500);
-      }
-
-      closeMemeBtn.addEventListener("click", () => {
-        memeCatToast.classList.remove("show");
-      });
-
-      // Toolbar Buttons
-      summonCatBtn.addEventListener("click", () => {
-        showRandomMemeCat();
-      });
-
-      tidyBoardBtn.addEventListener("click", () => {
-        if (notes.length === 0) return;
-        const cols = Math.max(1, Math.floor((pinboardSurface.clientWidth - 32) / 255));
-        notes.forEach((note, index) => {
-          const col = index % cols;
-          const row = Math.floor(index / cols);
-          note.x = 24 + col * 255;
-          note.y = 24 + row * 285;
-        });
-        saveData();
-        renderBoard();
-      });
-
-      clearBoardBtn.addEventListener("click", () => {
-        if (notes.length === 0 && boardStickers.length === 0) return;
-        openConfirmModal("Clear all sticky notes and cat stickers from your secret diary?", () => {
-          notes = [];
-          boardStickers = [];
-          saveData();
-          renderBoard();
-        });
-      });
-
-      // Custom Y2K Modal (No native alert/confirm)
-      function openInfoModal(message) {
-        y2kModalText.textContent = message;
-        y2kModalButtons.innerHTML = "";
-
-        const okBtn = document.createElement("button");
-        okBtn.type = "button";
-        okBtn.className = "tool-btn";
-        okBtn.style.background = "#ffd6e7";
-        okBtn.style.borderColor = "#d63384";
-        okBtn.textContent = "Got It!";
-        okBtn.onclick = () => y2kModalOverlay.classList.remove("open");
-
-        y2kModalButtons.appendChild(okBtn);
-        y2kModalOverlay.classList.add("open");
-      }
-
-      function openConfirmModal(message, onConfirm) {
-        y2kModalText.textContent = message;
-        y2kModalButtons.innerHTML = "";
-
-        const cancelBtn = document.createElement("button");
-        cancelBtn.type = "button";
-        cancelBtn.className = "tool-btn";
-        cancelBtn.textContent = "Keep Diary";
-        cancelBtn.onclick = () => y2kModalOverlay.classList.remove("open");
-
-        const yesBtn = document.createElement("button");
-        yesBtn.type = "button";
-        yesBtn.className = "tool-btn";
-        yesBtn.style.background = "#ffd6e7";
-        yesBtn.style.borderColor = "#d63384";
-        yesBtn.textContent = "Yes, Clear";
-        yesBtn.onclick = () => {
-          y2kModalOverlay.classList.remove("open");
-          onConfirm();
+          openModal(project);
         };
 
-        y2kModalButtons.appendChild(cancelBtn);
-        y2kModalButtons.appendChild(yesBtn);
-        y2kModalOverlay.classList.add("open");
-      }
+        card.addEventListener('click', handleOpen);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleOpen(e);
+          }
+        });
+      });
+    }
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
+    // =========================================================================
+    // FILTER HANDLING
+    // =========================================================================
+    function setFilter(category, scrollToGrid = false) {
+      currentFilter = category;
+      filterButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-filter') === category);
+      });
+      renderProjects();
+      if (scrollToGrid) {
+        document.getElementById('work').scrollIntoView({ behavior: 'smooth' });
       }
+    }
 
-      init();
-    })();
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => setFilter(btn.getAttribute('data-filter')));
+    });
+
+    navFilterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        setFilter(btn.getAttribute('data-nav-filter'), true);
+      });
+    });
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // =========================================================================
+    // MODAL LOGIC
+    // =========================================================================
+    function openModal(project) {
+      document.getElementById('modalArtwork').innerHTML = getArtworkSVG(project.artwork);
+      document.getElementById('modalCategory').textContent = project.category;
+      document.getElementById('modalBadge').textContent = project.badge;
+      document.getElementById('modalTitle').textContent = project.title;
+      document.getElementById('modalDescription').textContent = project.description;
+      document.getElementById('modalTags').innerHTML = project.tags.map(tag => `
+        <span class="px-3 py-1 rounded-full bg-brand-pinkSoft border border-brand-pink text-brand-brown text-xs font-semibold">
+          ${tag}
+        </span>
+      `).join('');
+
+      const modalLink = document.getElementById('modalLink');
+      document.getElementById('modalLinkLabel').textContent = project.linkLabel;
+      modalLink.href = project.link;
+
+      modalLink.onclick = (e) => {
+        if (!project.directOpen && project.link.startsWith('#')) {
+          e.preventDefault();
+          showToast('Replace the link placeholder in the projects list with your live URL!');
+        }
+      };
+
+      projectModal.classList.remove('hidden');
+      projectModal.classList.add('flex');
+    }
+
+    function closeModal() {
+      projectModal.classList.add('hidden');
+      projectModal.classList.remove('flex');
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modalCloseFooterBtn.addEventListener('click', closeModal);
+    projectModal.addEventListener('click', (e) => {
+      if (e.target === projectModal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !projectModal.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+
+    // =========================================================================
+    // TOAST & ONE-CLICK COPY SINGLE-FILE HTML
+    // =========================================================================
+    let toastTimer;
+    function showToast(msg) {
+      toastMessage.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    document.getElementById('copySourceBtn').addEventListener('click', () => {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      clipboardHelper.classList.remove('sr-only');
+      clipboardHelper.value = fullHtml;
+      clipboardHelper.select();
+      clipboardHelper.setSelectionRange(0, fullHtml.length);
+      try {
+        document.execCommand('copy');
+        showToast('Copied single-file HTML for GitHub!');
+      } catch (err) {
+        showToast('Could not copy automatically.');
+      }
+      clipboardHelper.classList.add('sr-only');
+    });
+
+    // Initial Render
+    renderProjects();
   </script>
 </body>
 </html>
